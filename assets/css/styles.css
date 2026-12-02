@@ -1038,3 +1038,5 @@ textarea{min-height:132px;resize:vertical}
   a{color:var(--ink);text-decoration:none}
   .cv-block:last-child{margin-bottom:0}
 }
+.skills-line{margin:0 0 8px}
+@media print{.skills-line{margin:0 0 1.5pt}}
