@@ -550,7 +550,7 @@ textarea{min-height:132px;resize:vertical}
 .role-entry li{font-size:.9375rem;color:var(--ink-soft);margin-bottom:9px}
 .cv-note{font-size:.9375rem;color:var(--ink-soft);max-width:78ch}
 /* competencies read as a scanning list, so they sit two abreast on screen */
-.competencies{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);gap:9px 44px}
+.competencies{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(8,auto);grid-auto-flow:column;gap:9px 44px}
 .competencies li{position:relative;padding-left:17px;font-size:.9375rem;color:var(--ink-soft)}
 .competencies li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:1.5px;background:var(--teal)}
 .cv-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 56px}
@@ -562,7 +562,7 @@ textarea{min-height:132px;resize:vertical}
 
 @media (max-width:960px){
   .principles,.cv-cols{grid-template-columns:1fr;gap:32px}
-  .competencies{grid-template-columns:1fr;gap:7px}
+  .competencies{grid-template-columns:1fr;grid-template-rows:none;grid-auto-flow:row;gap:7px}
 }
 @media (max-width:640px){
   .nav{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;max-width:calc(100% - 46px)}
