@@ -67,7 +67,7 @@ document.addEventListener("click", e => { if (!avatar.contains(e.target)) avatar
 /* ---------- data ---------- */
 const JOBS = [
   {co:"BTC Embedded Systems", mark:"BTC", role:"Senior QA Engineer", when:"12/2022 – present", current:true,
-   text:"Own the test automation strategy for safety critical automotive and HIL products. Led the Cypress to Playwright and TypeScript migration, built visual regression from scratch, added GraphQL coverage inside the CI/CD quality gates, and moved onto Claude Code and Playwright MCP.",
+   text:"Own test automation for safety critical automotive and HIL products. Led the Cypress to Playwright and TypeScript migration, built visual regression from scratch, added GraphQL coverage inside the CI/CD quality gates, and moved onto Claude Code and Playwright MCP.",
    tags:["Playwright","TypeScript","Cypress","GraphQL","Visual regression","CI/CD gates",{t:"Claude Code",ai:1},{t:"Playwright MCP",ai:1}]},
   {co:"Endava", mark:"En", role:"Senior QA Engineer", when:"06/2021 – 12/2022",
    text:"Built regression suites in WebdriverIO and Jest across two enterprise platforms, maritime and insurance, then removed their dependency on live third party systems through Docker, Mountebank stubbing and Pega orchestration.",
@@ -79,7 +79,7 @@ const JOBS = [
    text:"Engineered the first structured automation layer for Universal Music Group London's global platform in C#, Selenium, SpecFlow and NUnit, then extended it into the API layer and cross browser suites on BrowserStack.",
    tags:["C#","Selenium","SpecFlow","NUnit","API testing","BrowserStack"]},
   {co:"IT Vizion", mark:"IV", role:"Lead QA Engineer", when:"04/2018 – 01/2019", extra:true,
-   text:"Promoted from Senior QA Engineer to lead the team's day to day work, mentor testers and sign off releases. Rolled out codeless, keyword driven scripting so that non technical testers could contribute coverage.",
+   text:"Owned test strategy, planning, monitoring and reporting for business-critical oil-industry applications, working to project deadlines. Led defect triage, prioritization and verification with stakeholders, keeping re-tests on time and quality metrics agreed before release. Drove automation adoption with WorkSoft Certify codeless, keyword-driven scripting, enabling less technical testers to contribute. Coordinated the QA team's daily work, set team goals, took part in performance reviews, arranged training and mentored QA engineers.",
    tags:["Team lead","Mentoring","Release sign-off","Keyword driven"]},
   {co:"Plan.Net Group", mark:"PN", role:"Software QA Engineer", when:"01/2013 – 04/2018", extra:true,
    text:"Built a requirement based library of 300+ test scenarios in TestLink and sustained coverage across iOS, Android via Appium, and five browser engines, with crash triage on physical devices.",
@@ -125,7 +125,7 @@ const SKILLS = [
   {n:"Kubernetes", g:"infra", r:2, where:[["Variston","2019 – 2020"]]},
   {n:"BrowserStack", g:"infra", r:2, where:[["Ness Digital Engineering","2019"]]},
   {n:"TypeScript", g:"craft", r:0, where:[["BTC Embedded Systems","using it since 2022"],["Agentic Playwright Suite","own project"]]},
-  {n:"Test strategy", g:"craft", r:0, where:[["BTC Embedded Systems","owned since 2022"],["Variston","built, 2019 – 2020"],["Ness Digital Engineering","built, 2019"]]},
+  {n:"Test strategy", g:"craft", r:2, where:[["IT Vizion","owned, 2018 – 2019"]]},
   {n:"JavaScript", g:"craft", r:1, where:[["Endava","2021 – 2022"]]},
   {n:"Java", g:"craft", r:2, where:[["Variston","2019 – 2020"]]},
   {n:"C#", g:"craft", r:2, where:[["Ness Digital Engineering","2019"]]},
