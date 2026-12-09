@@ -324,7 +324,7 @@ test.describe('CV page', () => {
   test('carries the LinkedIn title, never SDET', async ({ page }) => {
     await page.goto('/cv.html');
     await expect(page.locator('.print-role')).toHaveText(
-      'Senior QA Automation Engineer | AI-Augmented & Agentic Testing | Playwright | TypeScript | Claude Code',
+      'Senior QA Automation Engineer | AI-Augmented & Agentic Test Automation | Playwright | TypeScript | Claude Code',
     );
     await expect(page.locator('body')).not.toContainText('SDET');
   });
