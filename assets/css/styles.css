@@ -132,6 +132,14 @@ p{margin:0 0 18px}
 .direct dd{
   text-align:justify;-webkit-hyphens:auto;hyphens:auto;
 }
+/* the CV page reads like the master CV PDF on screen too, not only in print */
+.cv .cv-note,
+.cv .role-entry li,
+.cv .competencies li,
+.cv .cert-list li,
+.cv .cv-def dd{
+  text-align:justify;-webkit-hyphens:auto;hyphens:auto;
+}
 
 /* ---------- buttons ---------- */
 .btn{
