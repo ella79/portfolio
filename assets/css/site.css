@@ -216,6 +216,8 @@ section.graphite + section{padding-top:var(--section)}
 @keyframes ping{0%{transform:scale(1.7);box-shadow:0 0 0 5px color-mix(in srgb,var(--pri) 25%,transparent)}10%{transform:scale(1);box-shadow:0 0 0 0 transparent}100%{transform:scale(1)}}
 .rl .txt{background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 4px;border-radius:4px}
 .rl:hover .txt,.rl.sel .txt{background:var(--ink);color:var(--bg)}
+.rl .txt .sub{display:block;white-space:normal;max-width:118px;font-size:.6875rem;font-weight:400;line-height:1.25;opacity:.8}
+.rl.lft .txt{text-align:right}
 .rl.off{opacity:.18}
 .radar.wait .rl{opacity:0}
 .radar.go .rl{animation:popIn .5s var(--ease) both;animation-delay:calc(.5s + var(--ring) * .22s + var(--k) * 12ms)}
