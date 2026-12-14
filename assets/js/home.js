@@ -82,11 +82,11 @@ const JOBS = [
    text:"Owned test strategy, planning, monitoring and reporting for business-critical oil-industry applications, working to project deadlines. Led defect triage, prioritization and verification with stakeholders, keeping re-tests on time and quality metrics agreed before release. Drove automation adoption with WorkSoft Certify codeless, keyword-driven scripting, enabling less technical testers to contribute. Coordinated the QA team's daily work, set team goals, took part in performance reviews, arranged training and mentored QA engineers.",
    tags:["Team lead","Mentoring","Release sign-off","Keyword driven"]},
   {co:"Plan.Net Group", mark:"PN", role:"Software QA Engineer", when:"01/2013 – 04/2018", extra:true,
-   text:"Built a requirement based library of 300+ test scenarios in TestLink and sustained coverage across iOS, Android via Appium, and five browser engines, with crash triage on physical devices.",
-   tags:["TestLink","Appium","iOS","Android","Cross browser"]},
+   text:"Here I took the QA process further: I refined our QA methodology, proposed new tools to the team, extended the UI and API test suites and verified pre-release builds on real devices via Crashlytics Beta, HockeyApp and Fabric. I also managed content in Typo3 and First Spirit CMS.",
+   tags:["QA process","UI testing","API testing","Swagger","Fiddler","Crashlytics Beta","HockeyApp","Fabric"]},
   {co:"12snap", mark:"12", role:"Software QA Engineer", when:"09/2010 – 01/2013", extra:true,
-   text:"Launched the company's first test case library, establishing functional, regression and acceptance coverage for airline and native mobile applications where no QA process existed.",
-   tags:["Test design","Mobile","Acceptance testing"]},
+   text:"Where my QA career started. I laid the foundations of the company's QA process and methodology and built its first TestLink test suite. I manually tested airline web and mobile apps on iOS, Android and across browsers, and managed content in Typo3 and First Spirit CMS.",
+   tags:["QA process","TestLink","Manual testing","iOS","Android","Cross browser","Typo3","First Spirit"]},
   {co:"Earlier roles", mark:"··", role:"Software, database and infrastructure", when:"08/2000 – 09/2010", extra:true,
    text:"Software and database roles at Toluna and First Emergency Hospital, and infrastructure engineering at Iprotim and Halcrow, before moving into QA in 2010.",
    tags:[]}
@@ -111,7 +111,6 @@ const SKILLS = [
   {n:"Jest", g:"auto", r:1, where:[["Endava","2021 – 2022"]]},
   {n:"Selenium", g:"auto", r:2, where:[["Variston","2019 – 2020, Java"],["Ness Digital Engineering","2019, C#"]]},
   {n:"SpecFlow and NUnit", g:"auto", r:2, where:[["Ness Digital Engineering","2019"]]},
-  {n:"Appium", g:"auto", r:2, where:[["Plan.Net Group","2013 – 2018"]]},
   {n:"Claude Code", g:"ai", r:0, where:[["BTC Embedded Systems","using it since 2025"],["Agentic Playwright Suite","own project"]]},
   {n:"Playwright MCP", g:"ai", r:0, where:[["BTC Embedded Systems","using it since 2025"],["Agentic Playwright Suite","own project"]]},
   {n:"Agents and subagents", g:"ai", r:0, where:[["BTC Embedded Systems","using it since 2025"]]},
@@ -131,6 +130,8 @@ const SKILLS = [
   {n:"Defect triage, RCA", g:"craft", r:0, where:[["BTC Embedded Systems","using it since 2022"],["IT Vizion","2018 – 2019"]]},
   {n:"Exploratory testing", g:"craft", r:0, where:[["BTC Embedded Systems","with Playwright MCP, since 2025"],["Plan.Net Group","2013 – 2018"]]},
   {n:"Test management", g:"craft", r:0, where:[["BTC Embedded Systems","Jira, since 2022"],["Ness Digital Engineering","TestRail, 2019"],["Plan.Net Group","TestLink, 2013 – 2018"]]},
+  {n:"Mobile: Android (Android Studio Emulator, Crashlytics Beta, HockeyApp, Fabric)", g:"craft", r:2, where:[["Plan.Net Group","2013 – 2018"]]},
+  {n:"Mobile: iOS (Crashlytics Beta, HockeyApp, Fabric)", g:"craft", r:2, where:[["Plan.Net Group","2013 – 2018"]]},
   {n:"Test strategy", g:"craft", r:2, where:[["IT Vizion","owned, 2018 – 2019"]]},
   {n:"JavaScript", g:"craft", r:1, where:[["Endava","2021 – 2022"]]},
   {n:"Java", g:"craft", r:2, where:[["Variston","2019 – 2020"]]},
@@ -222,12 +223,14 @@ const QUART = {auto:[0,90], ai:[90,180], infra:[180,270], craft:[270,360]};   /*
 const BAND = [[.09,.46],[.50,.72],[.76,.96]];                               /* fraction of the radius, per ring */
 const SWEEP_S = 7;
 legend.innerHTML = GROUPS.map(g => `<button type="button" data-g="${g.id}" aria-pressed="false"><span class="sw g-${g.id}"></span>${g.name}</button>`).join("");
+/* a long name keeps its "(tools)" part on its own wrapped lines, so the label stays inside the radar */
+const radarLabel = n => { const i = n.indexOf(" ("); return i < 0 || n.length - i < 16 ? n : `${n.slice(0, i)}<span class="sub">${n.slice(i + 1)}</span>`; };
 const nodes = SKILLS.map((s,k) => {
   const g = gById[s.g];
   const el = document.createElement("button");
   el.type = "button"; el.className = "rl" + (s.r === 0 ? " now" : "");
   el.style.setProperty("--c", g.c); el.style.setProperty("--ring", s.r); el.style.setProperty("--k", k % 8);
-  el.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="txt">${s.n}</span>`;
+  el.innerHTML = `<span class="dot" aria-hidden="true"></span><span class="txt">${radarLabel(s.n)}</span>`;
   el.setAttribute("aria-label", s.n);
   radar.appendChild(el);
   return {s, k, el, x:0, y:0, w:0, h:0, lft:false};
