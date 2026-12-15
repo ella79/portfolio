@@ -1143,6 +1143,34 @@
     return new Promise(function (resolve) { window.setTimeout(resolve, ms); });
   }
 
+  /* opened on the runner rather than on the top of the page */
+  function asked() {
+    return window.location.hash === "#run";
+  }
+
+  /* the page is long and the runner sits below the fold. The browser's own jump
+     to #run is not dependable here: the anchor is inside a grid the stylesheet
+     is still laying out when the fragment is read, and on a smooth-scrolling
+     document it can end up not moving at all. So the page puts the runner in
+     view itself. */
+  function showRunner() {
+    var box = document.getElementById("run");
+    if (!box) { return; }
+    var go = function (behavior) {
+      box.scrollIntoView({ behavior: behavior, block: "start" });
+    };
+    /* arriving on the page: land on the runner outright, since there is no
+       journey down the page to animate. A scroll asked for while the document
+       is still loading is undone again as the last of the page lands, so it is
+       asked for once more after the load, when the position sticks. */
+    if (document.readyState !== "complete") {
+      go("auto");
+      window.addEventListener("load", function () { go("auto"); }, { once: true });
+      return;
+    }
+    go(reduce ? "auto" : "smooth");
+  }
+
   function json(path, fallback) {
     /* Publishing the report is not one atomic step: for a moment during a
        deploy a file can be gone, or half of the old report can be answering
@@ -1162,6 +1190,16 @@
     unreachable("This browser does not support fetch, which is how the report is read.");
     return;
   }
+
+  /* "Run the QA suites" on the home page links to #run here. It brings the
+     visitor to the runner, console and button in view, and that is all: the
+     run itself is theirs to start, as it is for anyone who opens the page
+     directly. Landing them two screens above it was what made the button read
+     as having scrolled the page rather than having taken them anywhere. */
+  if (asked()) { showRunner(); }
+  window.addEventListener("hashchange", function () {
+    if (asked()) { showRunner(); }
+  });
 
   Promise.all([
     json("widgets/summary.json"),
