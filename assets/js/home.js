@@ -110,7 +110,7 @@ const SKILLS = [
   {n:"WebdriverIO", g:"auto", r:1, where:[["Endava","2021 – 2022"]]},
   {n:"Jest", g:"auto", r:1, where:[["Endava","2021 – 2022"]]},
   {n:"Selenium", g:"auto", r:2, where:[["Variston","2019 – 2020, Java"],["Ness Digital Engineering","2019, C#"]]},
-  {n:"SpecFlow and NUnit", g:"auto", r:2, where:[["Ness Digital Engineering","2019"]]},
+  {n:"SpecFlow and NUnit", g:"auto", r:2, fix:{a:44, rf:.96, lft:true}, where:[["Ness Digital Engineering","2019"]]},
   {n:"Claude Code", g:"ai", r:0, where:[["BTC Embedded Systems","using it since 2025"],["Agentic Playwright Suite","own project"]]},
   {n:"Playwright MCP", g:"ai", r:0, where:[["BTC Embedded Systems","using it since 2025"],["Agentic Playwright Suite","own project"]]},
   {n:"Agents and subagents", g:"ai", r:0, where:[["BTC Embedded Systems","using it since 2025"]]},
@@ -249,12 +249,14 @@ function layoutRadar(){
     list.forEach((n, i) => {
       n.a = a0 + pad + span * (list.length === 1 ? .5 : i / (list.length - 1));
       n.rf = list.length === 1 ? (r0 + r1) / 2 : r0 + (r1 - r0) * (i % 2 ? .78 : .28);
+      /* a skill with its own spot keeps it, so a crowded quarter cannot push it into the panel beside the radar */
+      if (n.s.fix){ n.a = n.s.fix.a; n.rf = n.s.fix.rf; }
     });
   });
   const place = n => {
     const rad = (n.a - 90) * Math.PI / 180;
     n.x = R + Math.cos(rad) * n.rf * R; n.y = R + Math.sin(rad) * n.rf * R;
-    n.lft = !small && n.a > 180;
+    n.lft = !small && (n.s.fix && n.s.fix.lft != null ? n.s.fix.lft : n.a > 180);
   };
   nodes.forEach(n => { place(n); n.el.classList.toggle("lft", n.lft); });
   {
@@ -277,6 +279,7 @@ function layoutRadar(){
         }
       }
       nodes.forEach(n => {
+        if (n.s.fix){ n.a = n.s.fix.a; n.rf = n.s.fix.rf; place(n); return; }
         let ang = Math.atan2(n.y - R, n.x - R) * 180 / Math.PI + 90; if (ang < 0) ang += 360;
         let rf = Math.hypot(n.x - R, n.y - R) / R;
         if (n.s.g === "craft" && ang < 90) ang += 360;
