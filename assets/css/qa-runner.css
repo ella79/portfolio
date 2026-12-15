@@ -58,6 +58,9 @@
   display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);
   margin-top:20px;border:1px solid var(--line);border-radius:10px;
   background:var(--card);overflow:hidden;
+  /* the runner carries the #run anchor the home page links to, so the sticky
+     header must not land on top of it */
+  scroll-margin-top:calc(var(--header-h) + 16px);
 }
 .runner-suites{border-right:1px solid var(--line);min-width:0}
 .suite{border-bottom:1px solid var(--line)}
@@ -125,9 +128,13 @@
    started. The word is the fix; the number on its own cannot say it. */
 .cb-unit{font-family:var(--font-mono);font-size:.6875rem;color:var(--ink-soft)}
 /* the tick appears once the replay has actually played that browser, so the row
-   still says which engine was run after the console has scrolled on */
-.cb-ran{display:none;font-size:.75rem;line-height:1;color:var(--teal-dark)}
-.cb-engines-chip.is-ran .cb-ran{display:inline}
+   still says which engine was run after the console has scrolled on. It is laid
+   out from the start and only hidden: a tick that took its space when it
+   appeared made every chip wider mid-run, and on a narrower column that was
+   enough for the second browser to drop onto a line of its own while the
+   visitor was watching. The chips hold their places now. */
+.cb-ran{font-size:.75rem;line-height:1;color:var(--teal-dark);visibility:hidden}
+.cb-engines-chip.is-ran .cb-ran{visibility:visible}
 .cb-engines-chip.is-off{border-color:var(--red-line);background:var(--red-wash)}
 .cb-engines-chip.is-off .cb-n{color:var(--red)}
 .cb-engines-chip.is-off .cb-ran{color:var(--red)}

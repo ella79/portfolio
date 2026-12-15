@@ -391,11 +391,15 @@ test.describe('projects', () => {
     }
   });
 
-  test('the suite card opens the runner', async ({ page }) => {
+  // It used to land on the top of the runner page, with the runner itself two
+  // screens down, which read as the page having scrolled rather than as the
+  // button having taken the visitor anywhere.
+  test('the suite card opens the runner on the runner itself', async ({ page }) => {
     await page.getByRole('link', { name: /run the qa suites/i }).click();
 
-    await expect(page).toHaveURL(/qa-suite\.html$/);
+    await expect(page).toHaveURL(/qa-suite\.html#run$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Agentic Playwright Suite');
+    await expect(page.locator('#run')).toBeInViewport();
   });
 });
 
@@ -668,6 +672,21 @@ test.describe('qa suite runner', () => {
         'a[href="https://github.com/ella79/portfolio/blob/main/contract/allure-report.contract.json"]',
       ),
     ).toBeVisible();
+  });
+
+  // #run brings the visitor to the runner and stops there. Nothing replays
+  // until the button is pressed, however the page was reached.
+  test('opening the page on #run shows the runner without starting it', async ({ page }) => {
+    await page.goto('/qa-suite.html#run');
+
+    await expect(page.locator('#run')).toBeInViewport();
+    await expect(page.getByRole('button', { name: /run the qa suites/i })).toBeEnabled();
+    await expect(page.locator('#consoleLog')).toContainText('Waiting for a run');
+  });
+
+  test('opening the page without #run leaves the runner waiting', async ({ page }) => {
+    await expect(page.getByRole('button', { name: /run the qa suites/i })).toBeEnabled();
+    await expect(page.locator('#consoleLog')).toContainText('Waiting for a run');
   });
 
   test('the published addresses are reachable without playing the replay', async ({ page }) => {
