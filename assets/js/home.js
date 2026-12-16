@@ -66,8 +66,8 @@ document.addEventListener("click", e => { if (!avatar.contains(e.target)) avatar
 
 /* ---------- data ---------- */
 const JOBS = [
-  {co:"BTC Embedded Systems", mark:"BTC", role:"Senior QA Automation Engineer", when:"12/2022 – present", current:true,
-   text:"Own test automation for safety critical automotive and HIL products. Led the Cypress to Playwright and TypeScript migration, built visual regression from scratch, added GraphQL coverage inside the CI/CD quality gates, and moved onto Claude Code and Playwright MCP.",
+  {co:"BTC Embedded Systems", mark:"BTC", role:"Senior QA Automation Engineer", when:"12/2022 – 11/2026",
+   text:"Owned test automation for safety critical automotive and HIL products. Led the Cypress to Playwright and TypeScript migration, built visual regression from scratch, added GraphQL coverage inside the CI/CD quality gates, and moved onto Claude Code and Playwright MCP.",
    tags:["Playwright","TypeScript","Cypress","GraphQL","Visual regression","CI/CD gates",{t:"Claude Code",ai:1},{t:"Playwright MCP",ai:1}]},
   {co:"Endava", mark:"En", role:"Senior QA Engineer", when:"06/2021 – 12/2022",
    text:"Built regression suites in WebdriverIO and Jest across two enterprise platforms, maritime and insurance, then removed their dependency on live third party systems through Docker, Mountebank stubbing and Pega orchestration.",

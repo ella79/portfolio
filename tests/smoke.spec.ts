@@ -118,7 +118,7 @@ test.describe('home page', () => {
     await expect(head).toHaveAttribute('aria-expanded', 'false');
     await head.click();
     await expect(head).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('#job-0')).toContainText('Own test automation');
+    await expect(page.locator('#job-0')).toContainText('Owned test automation');
   });
 
   test('the journey carries no impact percentages', async ({ page }) => {
