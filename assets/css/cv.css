@@ -174,17 +174,17 @@
   /* the bands are a screen idea; paper keeps the plain column */
   /* the bands and their spacing are a screen idea. Each selector that sets
      them is named again here, because two of them outrank a bare .cv-sec. */
-  .cv-sec,.cv-sec.band,section.band + .cv-sec,.cv-first,.cv-sec:last-of-type{padding:0;background:none}
+  .cv-sec,.cv-sec.band,.cv-sec.band + .cv-sec,section.band + .cv-sec,.cv-first,.cv-sec:last-of-type{padding:0;background:none}
   /* One measure of air before every heading, so the sections sit apart by the
      same amount all down the page. Each block has to end flush for that to
      hold: a trailing margin on the last entry of one section reads as a wider
      gap before the next. */
-  section.cv-sec + section.cv-sec{padding-top:5pt}
+  section.cv-sec + section.cv-sec,section.cv-sec.band + section.cv-sec{padding-top:9pt}
   /* The second sheet has room to spare, so the two sections that open a
      stretch of short entries stand further clear of what comes before them;
      the white that was pooling at the foot of the page moves up between the
      sections, where it does some work. */
-  section.cv-sec:has(.cv-edu),section.cv-sec:has(.cv-lang){padding-top:24pt}
+  section.cv-sec + section.cv-sec:has(.cv-edu),section.cv-sec + section.cv-sec:has(.cv-lang){padding-top:22pt}
   .cv-block{margin-bottom:0}
   .cv .competencies,.cv .cert-list,.cv .cv-def,.cv .cv-lang{margin-bottom:0}
   .cv .role-entry:last-child,.cv .cv-edu .role-entry:last-child{margin-bottom:0}
