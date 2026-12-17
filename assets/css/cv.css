@@ -126,7 +126,9 @@
      bare :root, so the printed page has to match it selector for selector or
      it comes out of the printer black with pale grey text. */
   :root,:root[data-theme]{
-    --ink:#12222b;--ink-soft:#3f545e;--accent:#0a554c;--line:#c9d4d1;
+    /* the master document's own four colours, read out of its PDF:
+       ink 16,32,40 - soft 58,58,58 - teal 40,104,96 - rule 207,207,207 */
+    --ink:#102028;--ink-soft:#3a3a3a;--accent:#286860;--line:#cfcfcf;
     --display:Arial,Helvetica,sans-serif;--body:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif;
   }
 
@@ -160,8 +162,12 @@
 
   .print-head{display:block;margin-bottom:8pt;padding-bottom:5pt;border-bottom:1.4pt solid var(--accent)}
   .print-name{font-family:var(--display);font-weight:600;font-size:18pt;line-height:1.05;letter-spacing:-.02em;margin:0 0 2pt}
-  .print-role{font-family:var(--mono);font-size:8.0pt;color:var(--accent);margin:0 0 3pt}
-  .print-contact{font-size:7.8pt;color:var(--ink-soft);margin:0;white-space:nowrap}
+  /* both lines reach the right margin, as they do in the master: the words
+     are spread across the full measure instead of trailing off mid-column. */
+  .print-role{font-family:var(--mono);font-size:8.0pt;color:var(--accent);margin:0 0 3pt;
+    text-align:justify;text-align-last:justify}
+  .print-contact{font-size:7.8pt;color:var(--ink-soft);margin:0;
+    text-align:justify;text-align-last:justify}
 
   /* the bands are a screen idea; paper keeps the plain column */
   /* the bands and their spacing are a screen idea. Each selector that sets
