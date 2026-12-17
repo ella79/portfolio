@@ -408,35 +408,6 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   .foot{pointer-events:none}
   .foot-inner > *{pointer-events:auto}
 }
-/* A wide but short window - any laptop at 768 or 800 tall - was the case the
-   hero had no answer for: every size in it is drawn from the width, so a
-   1366 by 768 screen asked for the portrait and the spacing of a large
-   monitor and got about 150px more hero than it had room for. The overflow
-   went under the fixed footer, taking the "More about me" cue with it, cut
-   through the middle and out of the pointer's reach. Here the portrait and
-   the gaps are measured against the height instead, for as long as height is
-   what is short. Nothing above 860px tall is touched. */
-@media (min-width:768px) and (max-height:880px){
-  .home{padding-block:clamp(20px,3vh,40px)}
-  .avatar.cut{width:clamp(150px,24vh,220px);margin-bottom:clamp(12px,2vh,24px)}
-  .headline{margin-top:12px;line-height:1.6}
-  .lede{margin-top:12px}
-  .socials{margin-top:16px}
-  .cue{margin-top:clamp(14px,2vh,24px)}
-}
-
-/* shorter still - a 768px laptop once the browser has taken its own chrome -
-   and the portrait gives up more of itself rather than the cue giving up its
-   place */
-@media (min-width:768px) and (max-height:700px){
-  .avatar.cut{width:clamp(110px,19vh,150px)}
-  .home h1{font-size:clamp(2rem,6vh,3rem)}
-  .lede{font-size:1.0625rem}
-  .headline{margin-top:8px}
-  .lede{margin-top:8px}
-  .socials{margin-top:12px}
-}
-
 @media (max-width:1024px){ .proj{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:900px){
   .mark em{display:none}
@@ -552,3 +523,37 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
 .g-infra{--c:var(--slate)}
 .g-craft{--c:var(--faint)}
 .sw{background:var(--c)}
+
+/* ---------- short windows ----------
+   These come last on purpose. .avatar.cut sets its width further up in the
+   cut-out portraits section, at the same weight as the rules here, and a tie
+   goes to whichever is written later - so written earlier, none of this
+   reached the portrait at all. ---------- */
+/* A wide but short window - any laptop at 768 or 800 tall - was the case the
+   hero had no answer for: every size in it is drawn from the width, so a
+   1366 by 768 screen asked for the portrait and the spacing of a large
+   monitor and got about 150px more hero than it had room for. The overflow
+   went under the fixed footer, taking the "More about me" cue with it, cut
+   through the middle and out of the pointer's reach. Here the portrait and
+   the gaps are measured against the height instead, for as long as height is
+   what is short. Nothing above 860px tall is touched. */
+@media (min-width:768px) and (max-height:880px){
+  .home{padding-block:clamp(20px,3vh,40px)}
+  .avatar.cut{width:clamp(150px,24vh,220px);margin-bottom:clamp(12px,2vh,24px)}
+  .headline{margin-top:12px;line-height:1.6}
+  .lede{margin-top:12px}
+  .socials{margin-top:16px}
+  .cue{margin-top:clamp(14px,2vh,24px)}
+}
+
+/* shorter still - a 768px laptop once the browser has taken its own chrome -
+   and the portrait gives up more of itself rather than the cue giving up its
+   place */
+@media (min-width:768px) and (max-height:700px){
+  .avatar.cut{width:clamp(110px,19vh,150px)}
+  .home h1{font-size:clamp(2rem,6vh,3rem)}
+  .lede{font-size:1.0625rem}
+  .headline{margin-top:8px}
+  .lede{margin-top:8px}
+  .socials{margin-top:12px}
+}

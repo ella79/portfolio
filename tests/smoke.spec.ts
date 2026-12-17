@@ -180,6 +180,24 @@ test.describe('home page', () => {
     expect(await colour()).not.toBe(rest);
   });
 
+  // A wide but short window is where this went wrong, so it is the one the
+  // test insists on: at 600px tall the whole hero has to fit above the bar.
+  test('the hero clears the fixed footer on a short window', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.reload();
+    await page.waitForTimeout(600);
+
+    const clearance = await page.evaluate(() => {
+      const cue = document.querySelector('.cue')!.getBoundingClientRect();
+      const foot = document.querySelector('.foot')!;
+      if (getComputedStyle(foot).position !== 'fixed') return null;
+      return Math.round(foot.getBoundingClientRect().top - cue.bottom);
+    });
+
+    if (clearance === null) return;        // the footer only pins itself from 768px up
+    expect(clearance, 'px between the cue and the top of the footer').toBeGreaterThanOrEqual(0);
+  });
+
   // The four group cards beside the radar had no hover state at all, so
   // pointing at them read as the section being a picture rather than a
   // control. Colour, not only the lift, because a lift alone is invisible to
