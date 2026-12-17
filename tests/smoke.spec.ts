@@ -303,7 +303,7 @@ test.describe('asset versions', () => {
 test.describe('CV page', () => {
   test('loads and offers the PDF', async ({ page }) => {
     await page.goto('/cv.html');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Curriculum vitae');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emanuela Telescu');
     await expect(page.locator('a[href$="Emanuela-Telescu-CV.pdf"]').first()).toBeVisible();
 
     const pdf = await page.request.get('/assets/cv/Emanuela-Telescu-CV.pdf');
