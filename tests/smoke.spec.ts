@@ -155,6 +155,68 @@ test.describe('home page', () => {
     expect(overlaps).toBe(0);
   });
 
+  // The hero's cue sat half under the fixed footer, which took the pointer as
+  // well as the view: the link was visible, half of it, and answered nothing.
+  // Both halves of that are worth holding: the pointer has to reach it, and
+  // reaching it has to show.
+  test('the hero cue is reachable and answers the pointer', async ({ page }) => {
+    const cue = page.locator('.cue');
+    await expect(cue).toBeVisible();
+
+    const reached = await cue.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        Math.round(r.x + r.width / 2),
+        Math.round(r.y + r.height / 2),
+      );
+      return !!hit?.closest('.cue');
+    });
+    expect(reached, 'the pointer lands on the cue, not on the footer over it').toBe(true);
+
+    const colour = () => cue.evaluate((el) => getComputedStyle(el).color);
+    const rest = await colour();
+    await cue.hover();
+    await page.waitForTimeout(400);
+    expect(await colour()).not.toBe(rest);
+  });
+
+  // A wide but short window is where this went wrong, so it is the one the
+  // test insists on: at 600px tall the whole hero has to fit above the bar.
+  test('the hero clears the fixed footer on a short window', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await page.reload();
+    await page.waitForTimeout(600);
+
+    const clearance = await page.evaluate(() => {
+      const cue = document.querySelector('.cue')!.getBoundingClientRect();
+      const foot = document.querySelector('.foot')!;
+      if (getComputedStyle(foot).position !== 'fixed') return null;
+      return Math.round(foot.getBoundingClientRect().top - cue.bottom);
+    });
+
+    if (clearance === null) return;        // the footer only pins itself from 768px up
+    expect(clearance, 'px between the cue and the top of the footer').toBeGreaterThanOrEqual(0);
+  });
+
+  // The four group cards beside the radar had no hover state at all, so
+  // pointing at them read as the section being a picture rather than a
+  // control. Colour, not only the lift, because a lift alone is invisible to
+  // anyone who asked for reduced motion.
+  test('the legend cards answer the pointer', async ({ page }) => {
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    const card = page.locator('#legend button').first();
+    const paint = () =>
+      card.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return `${s.color} ${s.borderTopColor}`;
+      });
+
+    const rest = await paint();
+    await card.hover();
+    await page.waitForTimeout(400);
+    expect(await paint()).not.toBe(rest);
+  });
+
   test('a legend group dims every skill outside it', async ({ page }) => {
     await page.locator('#skills').scrollIntoViewIfNeeded();
     await page.locator('#legend button[data-g="ai"]').click();
@@ -674,13 +736,22 @@ test.describe('qa suite runner', () => {
     ).toBeVisible();
   });
 
-  // #run brings the visitor to the runner and stops there. Nothing replays
-  // until the button is pressed, however the page was reached.
-  test('opening the page on #run shows the runner without starting it', async ({ page }) => {
+  // #run is what the home page's "Run the QA suites" links to, so arriving on
+  // it runs: the visitor lands on the runner and the replay has already begun.
+  // Pressing a button named run and having to press a second one just like it
+  // was the whole of the complaint this replaced.
+  test('opening the page on #run starts the run', async ({ page }) => {
     await page.goto('/qa-suite.html#run');
 
     await expect(page.locator('#run')).toBeInViewport();
-    await expect(page.getByRole('button', { name: /run the qa suites/i })).toBeEnabled();
+    await expect(page.locator('#runSuites .run-label')).toHaveText(/running/i);
+    await expect(page.getByRole('button', { name: /run again/i })).toBeEnabled({ timeout: 60_000 });
+  });
+
+  // and only then: a visitor who opens the page itself is not run at.
+  test('opening the page without #run starts nothing', async ({ page }) => {
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#runSuites .run-label')).toHaveText(/run the qa suites/i);
     await expect(page.locator('#consoleLog')).toContainText('Waiting for a run');
   });
 
