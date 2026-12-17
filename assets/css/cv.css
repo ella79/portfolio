@@ -31,14 +31,19 @@
 .cv-head .eyebrow::before{background:var(--gold-fill);width:28px;height:2px;border-radius:1px}
 .cv-head .cv-contact a:hover{color:var(--pri)}
 
-.cv{padding-top:clamp(56px,7vw,88px)}
-/* Every block is a panel of its own, and the tint alternates between the
-   surface and the band the head of the page sits on, so the CV reads as a
-   run of sections rather than as one column of text on one colour. */
-.cv-block{margin-bottom:clamp(20px,2.4vw,28px);padding:clamp(22px,2.6vw,34px) clamp(20px,2.4vw,32px);
-  background:var(--surface);border:1px solid var(--line);border-radius:18px}
-.cv-block:nth-of-type(even){background:var(--band)}
-.cv-block:last-child{margin-bottom:0}
+/* Each block of the CV is a section of its own and every other one sits on the
+   band tint, edge to edge, the way the home page alternates its sections. The
+   boxed panels this replaces stopped at the text column, which read as cards
+   rather than as the run of sections the rest of the site has. */
+.cv-sec{padding-block:clamp(30px,3.6vw,48px)}
+.cv-sec.band{background:var(--band);padding-bottom:clamp(30px,3.6vw,48px)}
+/* site.css gives the section after a band the full section gap, which is the
+   right distance between the chapters of the home page and far too much
+   between two blocks of a CV; it outranks the rule above, so it is named. */
+.cv-sec.band + .cv-sec{padding-top:clamp(30px,3.6vw,48px)}
+.cv-first{padding-top:clamp(44px,5vw,68px)}
+.cv-sec:last-of-type{padding-bottom:clamp(44px,5vw,68px)}
+.cv-block{margin-bottom:0}
 .cv h2{position:relative;font-family:var(--display);font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem);font-weight:650;letter-spacing:-.015em;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:26px}
 /* a short gold length sits on the hairline under every heading, the same gold
    as the bullets below it */
@@ -154,10 +159,9 @@
   .print-role{font-family:var(--mono);font-size:8.0pt;color:var(--accent);margin:0 0 3pt}
   .print-contact{font-size:7.8pt;color:var(--ink-soft);margin:0;white-space:nowrap}
 
-  /* the panels are a screen idea; paper keeps the plain column. The tint
-     needs naming again because its selector on screen outranks this one. */
-  .cv-block{margin-bottom:4.5pt;padding:0;background:none;border:0;border-radius:0}
-  .cv .cv-block:nth-of-type(even){background:none}
+  /* the bands are a screen idea; paper keeps the plain column */
+  .cv-block{margin-bottom:4.5pt}
+  .cv-sec,.cv-sec.band{padding:0;background:none}
   .cv h2{
     font-family:var(--display);font-size:9pt;margin-bottom:3pt;padding-bottom:1.5pt;
     text-transform:uppercase;letter-spacing:.055em;
