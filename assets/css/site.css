@@ -110,7 +110,11 @@ section.graphite + section{padding-top:var(--section)}
    under the footer, which is fixed from 768px up: "More about me" came out cut
    in half, and the half the pointer could reach was the half that was left. */
 .home{position:relative;overflow:hidden;min-height:calc(100svh - var(--header-h) - var(--footer-h));display:grid;align-items:center;padding-block:clamp(32px,5vh,72px)}
-.aurora{position:absolute;left:-10%;right:-10%;top:32%;height:300px;transform:translateY(-50%);pointer-events:none;opacity:var(--aurora);filter:blur(56px)}
+/* The aura is as wide as the line of text under the name and no wider: it
+   used to run the whole width of the screen, which read as haze over the
+   page rather than as light behind the portrait. The width is given in ch
+   of the same face the headline is set in, so the two keep step. */
+.aurora{position:absolute;left:50%;top:32%;width:min(62ch,calc(100% - var(--gutter) * 2));height:300px;font-family:var(--mono);font-size:clamp(.8125rem,.78rem + .2vw,.9375rem);transform:translate(-50%,-50%);pointer-events:none;opacity:var(--aurora);filter:blur(56px)}
 .aurora i{position:absolute;border-radius:50%;will-change:transform}
 .aurora .a1{left:8%;top:40px;width:48%;height:150px;background:var(--pri);animation:drift1 18s var(--ease) infinite alternate}
 .aurora .a2{right:6%;top:70px;width:40%;height:130px;background:var(--gold-fill);animation:drift2 22s var(--ease) infinite alternate}
@@ -380,7 +384,14 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
 .foot-inner{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));font-size:.8125rem;color:var(--soft)}
 .foot-links{display:flex;gap:4px}
 .foot-links a{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:var(--soft)}
-.foot-links a:hover{color:var(--pri);background:var(--pri-wash)}
+/* The hovered icon wears the cobalt pill the current page's menu item wears,
+   deep enough to be seen here. It used to paint --pri-wash, the same value
+   that item carries - but that item sits on --surface, where the wash reads,
+   and the footer bar is itself all but the colour of the wash, so on the light
+   theme nothing happened under the pointer. The pill is now mixed from --pri
+   itself, 16% of it over the surface, inside a hairline of the same cobalt. */
+.foot-links a{transition:background-color .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.foot-links a:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 16%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 38%,transparent)}
 .foot-links svg{width:17px;height:17px}
 .proto{font-family:var(--mono);font-size:.6875rem;color:var(--gold)}
 .ver{font-family:var(--mono);font-size:.6875rem;color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:8px}
@@ -449,7 +460,12 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
 }
 
 /* ---------- cut-out portraits: no frame, the page shows through ---------- */
-.avatar.cut{width:clamp(200px,22vw,270px);border-radius:0;cursor:default}
+/* The portrait is what absorbs the height a window has to spare. Everything
+   under it - the name, the two lines, the icons, the cue - is near enough a
+   fixed block, so the taller the window, the more of it the portrait should
+   take; that is the 54vh, and the subtraction is that fixed block. The vw
+   term keeps a wide, short window from asking for more than its width. */
+.avatar.cut{width:clamp(200px,min(32vw,calc(87vh - 503px)),460px);border-radius:0;cursor:default}
 .avatar.cut .orbit{inset:-14%}
 .avatar.cut .cutout{position:relative;z-index:1;display:block;width:100%;height:auto;
   -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)}
@@ -501,6 +517,20 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   opacity:0;pointer-events:none;transform:translate(-50%,6px) scale(.94);transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .hello::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--surface);border-right:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);transform:translateX(-50%) rotate(45deg)}
 .avatar.cut:is(:hover,:focus-visible,.on) .hello{opacity:1;transform:translate(-50%,-100%) scale(1)}
+
+/* Beside the portrait, not over it. The portrait grew to take the height the
+   window has to spare, and above it there is no longer room: the bubble came
+   up under the sticky menu. From 768px up there is room to its right, so it
+   sits there, level with the face, with its arrow on its left edge. Narrower
+   than that it stays above, where the portrait is at its 200px floor and the
+   page has no room beside it. */
+@media (min-width:768px){
+  .hello{left:94%;top:30%;transform:translate(-6px,-50%) scale(.94)}
+  .hello::after{left:-6px;top:50%;bottom:auto;
+    border-right:0;border-bottom:1px solid var(--line-strong);border-left:1px solid var(--line-strong);
+    transform:translateY(-50%) rotate(45deg)}
+  .avatar.cut:is(:hover,:focus-visible,.on) .hello{transform:translate(10px,-50%) scale(1)}
+}
 @media (max-width:640px){ .home{padding-top:72px} }
 
 /* ---------- Me, dark theme: a thin light halo all around the cut-out, so the hair edge melts into light.
@@ -539,7 +569,7 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
    what is short. Nothing above 860px tall is touched. */
 @media (min-width:768px) and (max-height:880px){
   .home{padding-block:clamp(20px,3vh,40px)}
-  .avatar.cut{width:clamp(150px,24vh,220px);margin-bottom:clamp(12px,2vh,24px)}
+  .avatar.cut{width:clamp(150px,min(32vw,calc(74.5vh - 316px)),380px);margin-bottom:clamp(12px,2vh,24px)}
   .headline{margin-top:12px;line-height:1.6}
   .lede{margin-top:12px}
   .socials{margin-top:16px}
@@ -550,7 +580,7 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
    and the portrait gives up more of itself rather than the cue giving up its
    place */
 @media (min-width:768px) and (max-height:700px){
-  .avatar.cut{width:clamp(110px,19vh,150px)}
+  .avatar.cut{width:clamp(110px,min(30vw,calc(74vh - 285px)),300px)}
   .home h1{font-size:clamp(2rem,6vh,3rem)}
   .lede{font-size:1.0625rem}
   .headline{margin-top:8px}
