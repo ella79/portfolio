@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&amp;display=swap&amp;subset=latin-ext">
 <link rel="stylesheet" href="assets/css/site.css?v=2026092801">
 <link rel="stylesheet" href="assets/css/cv.css?v=2026121701">
-<script src="assets/js/cv.js?v=2026092801" defer></script>
+<script src="assets/js/cv.js?v=2026121701" defer></script>
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
@@ -222,11 +222,11 @@
           <li>AWS Skill Builder (via BTC): Cloud Practitioner Parts 1-4, CloudWatch, X-Ray and Observability, <em>2025</em></li>
           <li>Introduction to GraphQL - <em>Great Learning, 2025</em></li>
           <li>Contract Testing with Pact - <em>Test Automation University, 2025</em></li>
-          <li class="cert-extra">Postman: The Complete Guide - REST API Testing - <em>Udemy, 2022</em></li>
-          <li class="cert-extra">Cypress: Web Automation Testing from Zero to Hero - <em>Udemy, 2022</em></li>
-          <li class="cert-extra">OSF Digital training - Katalon Studio, Xray for Jira, Salesforce Lightning (SaaS), <em>2021</em></li>
+          <li class="cv-extra">Postman: The Complete Guide - REST API Testing - <em>Udemy, 2022</em></li>
+          <li class="cv-extra">Cypress: Web Automation Testing from Zero to Hero - <em>Udemy, 2022</em></li>
+          <li class="cv-extra">OSF Digital training - Katalon Studio, Xray for Jira, Salesforce Lightning (SaaS), <em>2021</em></li>
         </ul>
-        <button class="more" id="moreCerts" type="button" aria-expanded="false" aria-controls="certPills">Show all certifications listed here &darr;</button>
+        <button class="more" id="moreCerts" type="button" hidden aria-expanded="false" aria-controls="certPills">Show all certifications listed here &darr;</button>
       </div>
 
       <div class="cv-block reveal">
@@ -242,19 +242,20 @@
       <div class="cv-block reveal">
         <h2>Technical Skills</h2>
         <div class="cv-cols">
-          <dl class="cv-def">
+          <dl class="cv-def" id="skillList">
             <dt>Test Automation Frameworks &amp; Tools</dt><dd>Playwright, Cypress, WebdriverIO, Selenium WebDriver</dd>
             <dt>AI &amp; Agentic Tooling</dt><dd>Claude Code, Playwright MCP &amp; CLI, Playwright Agents &amp; Skills, Figma MCP, GitHub Copilot, Prompt Engineering</dd>
             <dt>Programming &amp; Data</dt><dd>TypeScript, JavaScript, Node.js (npm, Yarn), SQL, MongoDB</dd>
             <dt>API Testing</dt><dd>REST API, GraphQL, Postman, Hoppscotch, Swagger/OpenAPI</dd>
-            <dt>Patterns &amp; Test Runners</dt><dd>Page Object Model, Jest</dd>
-            <dt>BDD</dt><dd>Cucumber, Gherkin</dd>
             <dt>CI/CD &amp; Version Control</dt><dd>GitLab CI/CD, GitHub Actions, Git, Bitbucket, Jenkins</dd>
-            <dt>Test Environments</dt><dd>Docker, Linux/Windows VMs (VMware, WSL), Kubernetes, Selenium Grid, BrowserStack</dd>
-            <dt>Test Management &amp; Reporting</dt><dd>Jira, Xray, TestRail, Allure, HTML/JUnit reports</dd>
-            <dt>Cloud &amp; Observability</dt><dd>AWS (EC2, CloudWatch, X-Ray), Grafana, OpenLens, Argo</dd>
+            <dt class="cv-extra">Patterns &amp; Test Runners</dt><dd class="cv-extra">Page Object Model, Jest</dd>
+            <dt class="cv-extra">BDD</dt><dd class="cv-extra">Cucumber, Gherkin</dd>
+            <dt class="cv-extra">Test Environments</dt><dd class="cv-extra">Docker, Linux/Windows VMs (VMware, WSL), Kubernetes, Selenium Grid, BrowserStack</dd>
+            <dt class="cv-extra">Test Management &amp; Reporting</dt><dd class="cv-extra">Jira, Xray, TestRail, Allure, HTML/JUnit reports</dd>
+            <dt class="cv-extra">Cloud &amp; Observability</dt><dd class="cv-extra">AWS (EC2, CloudWatch, X-Ray), Grafana, OpenLens, Argo</dd>
           </dl>
         </div>
+        <button class="more" id="moreSkills" type="button" hidden aria-expanded="false" aria-controls="skillList">Show all technical skills &darr;</button>
       </div>
       <div class="cv-block reveal no-print">
         <h2>Take it with you</h2>

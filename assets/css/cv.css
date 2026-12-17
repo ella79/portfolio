@@ -41,8 +41,11 @@
 .competencies li::before,.cert-list li::before{content:"";position:absolute;left:1px;top:.52em;width:6px;height:6px;border-radius:50%;background:var(--gold-fill)}
 
 .cert-list{list-style:none;padding:0;margin:0;display:grid;gap:9px}
-.cert-extra{display:none}
-.cert-list.is-expanded .cert-extra{display:block}
+
+/* What a foldable list keeps back. The class lands on the list only when the
+   script runs, so with no JavaScript every row reads. */
+.is-foldable .cv-extra{display:none}
+.is-foldable.is-expanded .cv-extra{display:block}
 
 /* each degree carries the same bullet as the lists above it */
 .cv-edu .role-entry{position:relative;padding-left:17px;margin-bottom:20px}
@@ -59,6 +62,7 @@
 .cv-lang dd{font-size:.8125rem;color:var(--faint);margin:0}
 
 /* the toggle under the certifications */
+.more[hidden]{display:none}
 .more{margin-top:18px;padding:0;background:none;border:0;font:500 .9375rem/1.4 var(--body);color:var(--pri);cursor:pointer}
 .more:hover{color:var(--link-hover)}
 .more-arrow{display:inline-block;transition:transform .28s var(--ease)}
@@ -174,10 +178,12 @@
 
   /* every certification prints, whatever the on screen toggle says */
   .cert-list{display:block;list-style:disc;padding-left:11pt;margin:0}
-  .cert-list li,.cert-extra{
+  .cert-list li,.cert-list .cv-extra{
     display:list-item !important;position:static;padding-left:0;
     font-size:8.3pt;color:var(--ink);margin-bottom:.3pt;
   }
+  /* every skill prints too, folded away on screen or not */
+  .cv .cv-def dt.cv-extra,.cv .cv-def dd.cv-extra{display:inline !important}
   .cert-list li::before{content:none}
 
   a{color:var(--ink);text-decoration:none}
