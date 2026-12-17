@@ -155,6 +155,25 @@ test.describe('home page', () => {
     expect(overlaps).toBe(0);
   });
 
+  // The four group cards beside the radar had no hover state at all, so
+  // pointing at them read as the section being a picture rather than a
+  // control. Colour, not only the lift, because a lift alone is invisible to
+  // anyone who asked for reduced motion.
+  test('the legend cards answer the pointer', async ({ page }) => {
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    const card = page.locator('#legend button').first();
+    const paint = () =>
+      card.evaluate((el) => {
+        const s = getComputedStyle(el);
+        return `${s.color} ${s.borderTopColor}`;
+      });
+
+    const rest = await paint();
+    await card.hover();
+    await page.waitForTimeout(400);
+    expect(await paint()).not.toBe(rest);
+  });
+
   test('a legend group dims every skill outside it', async ({ page }) => {
     await page.locator('#skills').scrollIntoViewIfNeeded();
     await page.locator('#legend button[data-g="ai"]').click();
@@ -674,13 +693,22 @@ test.describe('qa suite runner', () => {
     ).toBeVisible();
   });
 
-  // #run brings the visitor to the runner and stops there. Nothing replays
-  // until the button is pressed, however the page was reached.
-  test('opening the page on #run shows the runner without starting it', async ({ page }) => {
+  // #run is what the home page's "Run the QA suites" links to, so arriving on
+  // it runs: the visitor lands on the runner and the replay has already begun.
+  // Pressing a button named run and having to press a second one just like it
+  // was the whole of the complaint this replaced.
+  test('opening the page on #run starts the run', async ({ page }) => {
     await page.goto('/qa-suite.html#run');
 
     await expect(page.locator('#run')).toBeInViewport();
-    await expect(page.getByRole('button', { name: /run the qa suites/i })).toBeEnabled();
+    await expect(page.locator('#runSuites .run-label')).toHaveText(/running/i);
+    await expect(page.getByRole('button', { name: /run again/i })).toBeEnabled({ timeout: 60_000 });
+  });
+
+  // and only then: a visitor who opens the page itself is not run at.
+  test('opening the page without #run starts nothing', async ({ page }) => {
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#runSuites .run-label')).toHaveText(/run the qa suites/i);
     await expect(page.locator('#consoleLog')).toContainText('Waiting for a run');
   });
 

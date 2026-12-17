@@ -236,9 +236,15 @@ section.graphite + section{padding-top:var(--section)}
 @keyframes popInL{from{opacity:0;transform:translate(calc(-100% + 9px),-50%) scale(.6)}}
 .radar-side{display:flex;flex-direction:column;gap:18px}
 .radar-side .legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.radar-side .legend button{font:500 .875rem/1.2 var(--body);min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--soft);cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;transition:border-color .2s,color .2s}
+.radar-side .legend button{font:500 .875rem/1.2 var(--body);min-height:40px;padding:8px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--soft);cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left;transition:border-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)}
 .radar-side .legend button .sw{width:10px;height:10px;border-radius:3px;flex:none}
 .radar-side .legend button[aria-pressed="true"]{color:var(--ink);border-color:var(--ink)}
+/* The four group cards were the only controls in this section with no answer
+   to the pointer, beside a radar where every label inverts under it. They
+   darken and lift by the same 1px the buttons use, so the page answers alike
+   wherever it is pointed at. The lift is what keeps a hovered card apart from
+   a pressed one, which lands on the same colours. */
+.radar-side .legend button:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-1px)}
 .rings-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:.75rem;color:var(--soft)}
 .rings-key span{display:inline-flex;align-items:center;gap:6px}
 .rings-key i{width:10px;height:10px;border-radius:50%;border:2px solid var(--pri)}
@@ -265,8 +271,9 @@ section.graphite + section{padding-top:var(--section)}
 @keyframes popC{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
 .radar.dots .rl.sel .dot{box-shadow:0 0 0 4px var(--ink)}
 .radar-wrap.dots .sk-list{display:flex;flex-wrap:wrap;gap:6px}
-.sk-list button{font:500 .8125rem/1.2 var(--body);min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.sk-list button{font:500 .8125rem/1.2 var(--body);min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .2s var(--ease)}
 .sk-list button .d{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.sk-list button:hover{border-color:var(--ink)}
 .sk-list button[aria-pressed="true"]{border-color:var(--pri);background:var(--pri-wash)}
 .sk-list button.off{opacity:.3}
 
@@ -415,7 +422,7 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .pre,.radar.wait .rl{opacity:1;transform:none}
-  .btn:hover,.socials a:hover,.art:hover{transform:none}
+  .btn:hover,.socials a:hover,.art:hover,.radar-side .legend button:hover{transform:none}
   .sweep{display:none}
 }
 

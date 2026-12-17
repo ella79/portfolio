@@ -28,6 +28,8 @@
   var suites = [];
   var report = {};
   var running = false;
+  /* true once the published report is in and the button can replay it */
+  var ready = false;
   var drawn = false;
 
   var SVG_NS = "http://www.w3.org/2000/svg";
@@ -1191,14 +1193,20 @@
     return;
   }
 
-  /* "Run the QA suites" on the home page links to #run here. It brings the
-     visitor to the runner, console and button in view, and that is all: the
-     run itself is theirs to start, as it is for anyone who opens the page
-     directly. Landing them two screens above it was what made the button read
-     as having scrolled the page rather than having taken them anywhere. */
+  /* "Run the QA suites" on the home page links to #run here. The label says
+     run, so arriving this way runs: the visitor lands on the runner and the
+     replay starts itself. Before this, the same button had to be pressed
+     twice under the same name, once on the home page to travel here and once
+     again below to start anything, and the first press read as the page
+     having reloaded rather than having done what it said.
+     Opening the page without #run leaves the run where it belongs, with the
+     visitor: nothing moves until they press the button. */
   if (asked()) { showRunner(); }
   window.addEventListener("hashchange", function () {
-    if (asked()) { showRunner(); }
+    if (!asked()) { return; }
+    showRunner();
+    /* the report may not be in yet; the load below starts the run instead */
+    if (ready) { replay(); }
   });
 
   Promise.all([
@@ -1230,6 +1238,10 @@
       runButton.addEventListener("click", replay);
       runLabel.textContent = "Run the QA suites";
       runButton.disabled = false;
+      ready = true;
+      /* asked for a run on the way in: it starts here rather than at the
+         fragment, because until this point there was no report to replay */
+      if (asked()) { replay(); }
     })
     .catch(function (error) {
       unreachable(error && error.message ? error.message : "The request did not complete.");
