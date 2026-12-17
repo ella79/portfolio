@@ -12,7 +12,12 @@
 
 /* the head carries the title of the role and one line of contact, nothing else:
    the buttons repeat at the foot of the page */
-.cv-head .cv-role{margin-top:16px;font-size:clamp(1rem,.96rem + .3vw,1.125rem);color:var(--soft);max-width:72ch}
+/* the title of the role reads as one line wherever there is room for it: the
+   max-width that the other intros carry is what used to break it in two */
+.cv-head .cv-role{margin-top:16px;font-size:clamp(1rem,.96rem + .3vw,1.125rem);color:var(--soft);max-width:none}
+/* wide enough for the whole title: it holds the line rather than breaking
+   after "Playwright". Narrower than that, it wraps as any paragraph does. */
+@media (min-width:1080px){.cv-head .cv-role{white-space:nowrap}}
 .cv-head .cv-contact{margin-top:14px;font-family:var(--mono);font-size:.8125rem;color:var(--faint);line-height:1.9}
 .cv-head .cv-contact a{color:var(--faint)}
 .cv-head .cv-contact a:hover{color:var(--pri)}
