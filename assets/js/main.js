@@ -147,11 +147,11 @@
   }
   syncActive();
 
-  /* reveal on scroll */
+  /* Reveal on scroll. The stylesheet hides nothing on its own, so a block is
+     hidden only once this runs and only if it is still below the fold: with no
+     script, or with motion reduced, the CV reads in full. */
   var revealables = document.querySelectorAll(".reveal");
-  if(reduce || !("IntersectionObserver" in window)){
-    revealables.forEach(function(el){ el.classList.add("is-visible"); });
-  } else {
+  if(!reduce && "IntersectionObserver" in window){
     var revealObserver = new IntersectionObserver(function(entries){
       entries.forEach(function(entry){
         if(entry.isIntersecting){
@@ -160,7 +160,12 @@
         }
       });
     }, { threshold:.15, rootMargin:"0px 0px -40px 0px" });
-    revealables.forEach(function(el){ revealObserver.observe(el); });
+    revealables.forEach(function(el){
+      if(el.getBoundingClientRect().top > window.innerHeight){
+        el.classList.add("pre");
+        revealObserver.observe(el);
+      }
+    });
   }
 
   /* skill timeline bars fill when the grid comes into view */
