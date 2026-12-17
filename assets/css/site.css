@@ -110,7 +110,11 @@ section.graphite + section{padding-top:var(--section)}
    under the footer, which is fixed from 768px up: "More about me" came out cut
    in half, and the half the pointer could reach was the half that was left. */
 .home{position:relative;overflow:hidden;min-height:calc(100svh - var(--header-h) - var(--footer-h));display:grid;align-items:center;padding-block:clamp(32px,5vh,72px)}
-.aurora{position:absolute;left:-10%;right:-10%;top:32%;height:300px;transform:translateY(-50%);pointer-events:none;opacity:var(--aurora);filter:blur(56px)}
+/* The aura is as wide as the line of text under the name and no wider: it
+   used to run the whole width of the screen, which read as haze over the
+   page rather than as light behind the portrait. The width is given in ch
+   of the same face the headline is set in, so the two keep step. */
+.aurora{position:absolute;left:50%;top:32%;width:min(62ch,calc(100% - var(--gutter) * 2));height:300px;font-family:var(--mono);font-size:clamp(.8125rem,.78rem + .2vw,.9375rem);transform:translate(-50%,-50%);pointer-events:none;opacity:var(--aurora);filter:blur(56px)}
 .aurora i{position:absolute;border-radius:50%;will-change:transform}
 .aurora .a1{left:8%;top:40px;width:48%;height:150px;background:var(--pri);animation:drift1 18s var(--ease) infinite alternate}
 .aurora .a2{right:6%;top:70px;width:40%;height:130px;background:var(--gold-fill);animation:drift2 22s var(--ease) infinite alternate}
@@ -449,7 +453,12 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
 }
 
 /* ---------- cut-out portraits: no frame, the page shows through ---------- */
-.avatar.cut{width:clamp(200px,22vw,270px);border-radius:0;cursor:default}
+/* The portrait is what absorbs the height a window has to spare. Everything
+   under it - the name, the two lines, the icons, the cue - is near enough a
+   fixed block, so the taller the window, the more of it the portrait should
+   take; that is the 54vh, and the subtraction is that fixed block. The vw
+   term keeps a wide, short window from asking for more than its width. */
+.avatar.cut{width:clamp(200px,min(32vw,calc(87vh - 503px)),460px);border-radius:0;cursor:default}
 .avatar.cut .orbit{inset:-14%}
 .avatar.cut .cutout{position:relative;z-index:1;display:block;width:100%;height:auto;
   -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)}
@@ -539,7 +548,7 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
    what is short. Nothing above 860px tall is touched. */
 @media (min-width:768px) and (max-height:880px){
   .home{padding-block:clamp(20px,3vh,40px)}
-  .avatar.cut{width:clamp(150px,24vh,220px);margin-bottom:clamp(12px,2vh,24px)}
+  .avatar.cut{width:clamp(150px,min(32vw,calc(74.5vh - 316px)),380px);margin-bottom:clamp(12px,2vh,24px)}
   .headline{margin-top:12px;line-height:1.6}
   .lede{margin-top:12px}
   .socials{margin-top:16px}
@@ -550,7 +559,7 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
    and the portrait gives up more of itself rather than the cue giving up its
    place */
 @media (min-width:768px) and (max-height:700px){
-  .avatar.cut{width:clamp(110px,19vh,150px)}
+  .avatar.cut{width:clamp(110px,min(30vw,calc(74vh - 285px)),300px)}
   .home h1{font-size:clamp(2rem,6vh,3rem)}
   .lede{font-size:1.0625rem}
   .headline{margin-top:8px}
