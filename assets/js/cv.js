@@ -24,20 +24,28 @@
     });
   }
 
-  /* The certifications list opens on demand. The arrow is wrapped so it can
-     move on its own: a label that says "show more" is more convincing when its
-     arrow leans the way the list will go. */
-  var btn = document.getElementById("moreCerts");
-  var list = document.getElementById("certPills");
-  if(!btn || !list){ return; }
+  /* A list that opens on demand: the certifications, and the technical skills.
+     Nothing is folded away until this runs, so without JavaScript both read in
+     full. The arrow is wrapped so it can move on its own: a label that says
+     "show more" is more convincing when its arrow leans the way the list will
+     go. */
   function label(text, arrow){ return text + ' <span class="more-arrow">' + arrow + "</span>"; }
-  var more = "Show all certifications listed here";
-  var less = "Show fewer certifications";
-  btn.innerHTML = label(more, "↓");
-  btn.addEventListener("click", function(){
-    var open = list.classList.toggle("is-expanded");
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
-    btn.classList.toggle("is-open", open);
-    btn.innerHTML = open ? label(less, "↑") : label(more, "↓");
-  });
+
+  function foldable(buttonId, listId, more, less){
+    var btn = document.getElementById(buttonId);
+    var list = document.getElementById(listId);
+    if(!btn || !list || !list.querySelector(".cv-extra")){ return; }
+    list.classList.add("is-foldable");
+    btn.hidden = false;
+    btn.innerHTML = label(more, "\u2193");
+    btn.addEventListener("click", function(){
+      var open = list.classList.toggle("is-expanded");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.classList.toggle("is-open", open);
+      btn.innerHTML = open ? label(less, "\u2191") : label(more, "\u2193");
+    });
+  }
+
+  foldable("moreCerts", "certPills", "Show all certifications listed here", "Show fewer certifications");
+  foldable("moreSkills", "skillList", "Show all technical skills", "Show fewer technical skills");
 })();

@@ -9,17 +9,40 @@
 .cv-head .intro{max-width:70ch}
 .cv-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
 .cv-actions-spaced{margin-top:20px}
-.cv-meta{font-family:var(--mono);font-size:.8125rem;color:var(--faint);margin-top:28px;line-height:1.8}
+
+/* the head carries the title of the role and one line of contact, nothing else:
+   the buttons repeat at the foot of the page */
+/* the title of the role reads as one line wherever there is room for it: the
+   max-width that the other intros carry is what used to break it in two */
+.cv-head .cv-role{margin-top:16px;font-size:clamp(1rem,.96rem + .3vw,1.125rem);color:var(--soft);max-width:none}
+/* wide enough for the whole title: it holds the line rather than breaking
+   after "Playwright". Narrower than that, it wraps as any paragraph does. */
+@media (min-width:1080px){.cv-head .cv-role{white-space:nowrap}}
+.cv-head .cv-contact{margin-top:14px;font-family:var(--mono);font-size:.8125rem;color:var(--faint);line-height:1.9}
+.cv-head .cv-contact a{color:var(--faint)}
+
+/* the gold the home page gives the headline: the bar between the parts of the
+   title, and the rule before the eyebrow, so the two pages share a colour and
+   not only a sentence */
+.cv-head .cv-role .sep,.cv-head .cv-contact .sep{color:var(--gold-fill)}
+.cv-head .cv-role .first{color:var(--ink);font-weight:500}
+/* the surname sits in cobalt, as it does on the home page */
+.cv-head h1 .last{color:var(--pri)}
+.cv-head .eyebrow::before{background:var(--gold-fill);width:28px;height:2px;border-radius:1px}
+.cv-head .cv-contact a:hover{color:var(--pri)}
 
 .cv{padding-top:clamp(56px,7vw,88px)}
 .cv-block{margin-bottom:clamp(40px,5vw,56px)}
 .cv-block:last-child{margin-bottom:0}
-.cv h2{font-family:var(--display);font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem);font-weight:650;letter-spacing:-.015em;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:26px}
+.cv h2{position:relative;font-family:var(--display);font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem);font-weight:650;letter-spacing:-.015em;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:26px}
+/* a short gold length sits on the hairline under every heading, the same gold
+   as the bullets below it */
+.cv h2::after{content:"";position:absolute;left:0;bottom:-1px;width:44px;height:2px;border-radius:1px;background:var(--gold-fill)}
 
 .role-entry{margin-bottom:34px;max-width:78ch}
 .role-entry:last-child{margin-bottom:0}
 .role-entry h3{font-size:1.0625rem;margin-bottom:3px}
-.role-entry .meta{font-family:var(--mono);font-size:.75rem;color:var(--pri);margin:0 0 12px}
+.role-entry .meta{font-family:var(--mono);font-size:.75rem;font-style:italic;color:var(--pri);margin:0 0 12px}
 .role-entry ul{margin:0;padding-left:20px}
 .role-entry li{font-size:.9375rem;color:var(--soft);margin-bottom:9px}
 .cv-note{font-size:.9375rem;color:var(--soft);max-width:78ch}
@@ -27,18 +50,31 @@
 /* competencies read as a scanning list, so they sit two abreast on screen */
 .competencies{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:9px 44px}
 .competencies li,.cert-list li{position:relative;padding-left:17px;font-size:.9375rem;color:var(--soft)}
-.competencies li::before,.cert-list li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:1.5px;background:var(--gold-fill)}
+.competencies li::before,.cert-list li::before{content:"";position:absolute;left:1px;top:.52em;width:6px;height:6px;border-radius:50%;background:var(--gold-fill)}
 
 .cert-list{list-style:none;padding:0;margin:0;display:grid;gap:9px}
-.cert-extra{display:none}
-.cert-list.is-expanded .cert-extra{display:block}
+
+/* What a foldable list keeps back. The class lands on the list only when the
+   script runs, so with no JavaScript every row reads. */
+.is-foldable .cv-extra{display:none}
+.is-foldable.is-expanded .cv-extra{display:block}
+
+/* each degree carries the same bullet as the lists above it */
+.cv-edu .role-entry{position:relative;padding-left:17px;margin-bottom:20px}
+.cv-edu .role-entry::before{content:"";position:absolute;left:1px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--gold-fill)}
+.cv-edu .role-entry .meta{margin-bottom:0}
 
 .cv-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 56px}
 .cv-def dt{font-family:var(--mono);font-size:.75rem;color:var(--pri);margin-bottom:4px}
 .cv-def dd{margin:0 0 18px;font-size:.9375rem;color:var(--soft)}
 .cv-def dd:last-child{margin-bottom:0}
 
+.cv-lang{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 56px}
+.cv-lang dt{font-family:var(--body);font-size:1.0625rem;font-weight:600;font-style:normal;color:var(--ink);margin-bottom:2px}
+.cv-lang dd{font-size:.8125rem;color:var(--faint);margin:0}
+
 /* the toggle under the certifications */
+.more[hidden]{display:none}
 .more{margin-top:18px;padding:0;background:none;border:0;font:500 .9375rem/1.4 var(--body);color:var(--pri);cursor:pointer}
 .more:hover{color:var(--link-hover)}
 .more-arrow{display:inline-block;transition:transform .28s var(--ease)}
@@ -50,6 +86,10 @@
    without JavaScript and the animation is what is added on top. */
 .reveal.pre{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
 .reveal.pre.is-visible{opacity:1;transform:none}
+
+@media (max-width:600px){
+  .cv-lang{grid-template-columns:minmax(0,1fr);gap:16px}
+}
 
 @media (max-width:960px){
   .cv-cols{grid-template-columns:minmax(0,1fr);gap:28px}
@@ -116,6 +156,7 @@
     border-bottom:.6pt solid var(--line);color:var(--accent);
     break-after:avoid;page-break-after:avoid;
   }
+  .cv h2::after{content:none}
   .cv-note{font-size:8.5pt;color:var(--ink);max-width:none;margin-bottom:2.5pt}
 
   /* An entry no longer refuses to split. Keeping every role whole left a hand's
@@ -134,7 +175,9 @@
   /* One reading column on paper. A parser walks the page top to bottom, and
      two columns of skills side by side are where a CV scanner interleaves them.
      The label sits beside its list instead, which is compact and stays linear. */
-  .cv-cols{display:block}
+  .cv-cols,.cv-lang{display:block}
+  .cv .cv-edu .role-entry{padding-left:0}
+  .cv .cv-edu .role-entry::before{content:none}
   .cv-def{display:block;margin:0}
   .cv-def dt{display:inline;font-family:var(--body);font-weight:600;font-size:8.3pt;color:var(--ink);margin:0}
   .cv-def dt::after{content:": "}
@@ -148,10 +191,12 @@
 
   /* every certification prints, whatever the on screen toggle says */
   .cert-list{display:block;list-style:disc;padding-left:11pt;margin:0}
-  .cert-list li,.cert-extra{
+  .cert-list li,.cert-list .cv-extra{
     display:list-item !important;position:static;padding-left:0;
     font-size:8.3pt;color:var(--ink);margin-bottom:.3pt;
   }
+  /* every skill prints too, folded away on screen or not */
+  .cv .cv-def dt.cv-extra,.cv .cv-def dd.cv-extra{display:inline !important}
   .cert-list li::before{content:none}
 
   a{color:var(--ink);text-decoration:none}
