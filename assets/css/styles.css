@@ -951,10 +951,18 @@ textarea{min-height:132px;resize:vertical}
   :root{--ink:#12222b;--ink-soft:#3f545e;--teal-dark:#0a554c;--line:#c9d4d1}
 
   html,body{background:#fff;font-size:8.3pt;line-height:1.14}
-  /* the source document is justified, and hyphenation is what keeps justified
-     text from opening rivers between the words */
-  .cv-note,.role-entry li,.competencies li,.cert-list li,.cv-def dd{
-    text-align:justify;-webkit-hyphens:auto;hyphens:auto;
+  /* The source document is justified. Automatic hyphenation is what keeps
+     justified text from opening rivers between the words, but it costs more
+     than it buys here: it splits words such as "regression" across a line end,
+     and an ATS parser then reads "re" and "gression" instead of the keyword,
+     which is what #55 set out to fix. It is also not portable — Chrome only
+     hyphenates where it has a dictionary for the language, so the same
+     stylesheet produced a hyphenated PDF on Windows and a clean one on Linux.
+     hyphens:manual keeps the PDF the same wherever it is built. */
+  /* the selectors carry .cv because the screen rule above does, and a bare
+     .cv-note here loses to it */
+  .cv .cv-note,.cv .role-entry li,.cv .competencies li,.cv .cert-list li,.cv .cv-def dd{
+    text-align:justify;-webkit-hyphens:manual;hyphens:manual;
   }
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 

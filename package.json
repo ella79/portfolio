@@ -7,6 +7,7 @@
   "scripts": {
     "serve": "node scripts/serve.mjs 8000",
     "test": "playwright test",
+    "build:cv-pdf": "node scripts/build-cv-pdf.mjs",
     "playwright:install:chromium": "playwright install chromium"
   },
   "devDependencies": {
