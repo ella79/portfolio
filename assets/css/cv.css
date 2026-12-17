@@ -175,6 +175,11 @@
   .cv-block{margin-bottom:0}
   .cv .competencies,.cv .cert-list,.cv .cv-def,.cv .cv-lang{margin-bottom:0}
   .cv .role-entry:last-child,.cv .cv-edu .role-entry:last-child{margin-bottom:0}
+  /* A job is read as one thing, so it travels to the next sheet whole rather
+     than leaving its title and a bullet or two stranded at the foot of a page,
+     the way the source document does it. */
+  .role-entry{break-inside:avoid;page-break-inside:avoid}
+  .cv h2{break-after:avoid;page-break-after:avoid}
   .cv .cv-lang .lang:last-child{margin-bottom:0}
   .cv .cv-edu .role-entry{margin-bottom:3.4pt}
   .cv h2{
