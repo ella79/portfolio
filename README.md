@@ -15,8 +15,11 @@ dependencies. The only third party request the page makes is to Google Fonts.
 |-- qa-suite.html                # the QA suite runner, reading the published Allure report
 |-- 404.html                     # what GitHub Pages serves for an unknown path
 |-- assets/
-|   |-- css/styles.css           # design tokens first, then components, then print
-|   |-- js/main.js               # nav state, scroll reveals, expandable lists, form
+|   |-- css/site.css             # the design system every page is built on
+|   |-- css/cv.css               # what the CV page adds: its blocks, and the page on paper
+|   |-- js/theme.js              # light or dark, remembered, applied before the first paint
+|   |-- js/home.js               # the landing page's own behaviour
+|   |-- js/cv.js                 # the CV page's reveals and its certifications toggle
 |   |-- js/qa-suite.js           # reads the Allure report and replays the run it recorded
 |   |-- img/                     # photo, favicon, social icons
 |   \-- cv/                      # the two page PDF the CV button hands over
@@ -115,8 +118,8 @@ granted `pages: write` and `id-token: write`.
 
 ## Three things to know before editing
 
-**Bump the `?v=` token** on `styles.css` and `main.js` in every page whenever
-either file changes. GitHub Pages lets a browser hold them past a deploy, so
+**Bump the `?v=` token** on the stylesheets and scripts in every page whenever
+one of those files changes. GitHub Pages lets a browser hold them past a deploy, so
 without it a visitor keeps the old stylesheet against the new markup and the site
 looks unchanged after a successful publish.
 

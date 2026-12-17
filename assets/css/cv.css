@@ -1,0 +1,159 @@
+/* ---------- the CV page ----------
+   site.css carries the theme: the colours, the bar, the footer, the type and
+   the light/dark switch, exactly as the rest of the site has them. This file
+   only holds what is the CV's own: the blocks, the roles, the two column
+   lists, and the page as it comes out on paper. Nothing here redefines a
+   colour, so the page follows the theme the visitor picked. */
+
+.cv-head{padding-bottom:clamp(48px,6vw,72px)}
+.cv-head .intro{max-width:70ch}
+.cv-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:28px}
+.cv-actions-spaced{margin-top:20px}
+.cv-meta{font-family:var(--mono);font-size:.8125rem;color:var(--faint);margin-top:28px;line-height:1.8}
+
+.cv{padding-top:clamp(56px,7vw,88px)}
+.cv-block{margin-bottom:clamp(40px,5vw,56px)}
+.cv-block:last-child{margin-bottom:0}
+.cv h2{font-family:var(--display);font-size:clamp(1.25rem,1.1rem + .6vw,1.5rem);font-weight:650;letter-spacing:-.015em;padding-bottom:12px;border-bottom:1px solid var(--line);margin-bottom:26px}
+
+.role-entry{margin-bottom:34px;max-width:78ch}
+.role-entry:last-child{margin-bottom:0}
+.role-entry h3{font-size:1.0625rem;margin-bottom:3px}
+.role-entry .meta{font-family:var(--mono);font-size:.75rem;color:var(--pri);margin:0 0 12px}
+.role-entry ul{margin:0;padding-left:20px}
+.role-entry li{font-size:.9375rem;color:var(--soft);margin-bottom:9px}
+.cv-note{font-size:.9375rem;color:var(--soft);max-width:78ch}
+
+/* competencies read as a scanning list, so they sit two abreast on screen */
+.competencies{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:9px 44px}
+.competencies li,.cert-list li{position:relative;padding-left:17px;font-size:.9375rem;color:var(--soft)}
+.competencies li::before,.cert-list li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:1.5px;background:var(--gold-fill)}
+
+.cert-list{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+.cert-extra{display:none}
+.cert-list.is-expanded .cert-extra{display:block}
+
+.cv-cols{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 56px}
+.cv-def dt{font-family:var(--mono);font-size:.75rem;color:var(--pri);margin-bottom:4px}
+.cv-def dd{margin:0 0 18px;font-size:.9375rem;color:var(--soft)}
+.cv-def dd:last-child{margin-bottom:0}
+
+/* the toggle under the certifications */
+.more{margin-top:18px;padding:0;background:none;border:0;font:500 .9375rem/1.4 var(--body);color:var(--pri);cursor:pointer}
+.more:hover{color:var(--link-hover)}
+.more-arrow{display:inline-block;transition:transform .28s var(--ease)}
+.more:hover .more-arrow{transform:translateY(3px)}
+.more.is-open:hover .more-arrow{transform:translateY(-3px)}
+
+/* ---------- reveal ----------
+   Only a block the script has marked starts hidden, so the CV reads in full
+   without JavaScript and the animation is what is added on top. */
+.reveal.pre{opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.reveal.pre.is-visible{opacity:1;transform:none}
+
+@media (max-width:960px){
+  .cv-cols{grid-template-columns:minmax(0,1fr);gap:28px}
+  .competencies{grid-template-columns:minmax(0,1fr);grid-template-rows:none;grid-auto-flow:row;gap:7px}
+}
+
+@media (min-width:480px){
+  .cv-note,.role-entry li,.competencies li,.cert-list li,.cv-def dd{text-align:justify;hyphens:auto;-webkit-hyphens:auto}
+}
+
+@media (prefers-reduced-motion:reduce){ .reveal.pre{opacity:1;transform:none} }
+
+/* ---------- the CV, on paper ----------
+   Paper keeps Arial. What comes out of this page should look like the PDF that
+   goes out with an application, and that document is set in Arial; the screen
+   is where the page belongs to the site. */
+.print-head{display:none}
+
+@media print{
+  @page{size:A4;margin:10mm 12mm}
+
+  :root{
+    --ink:#12222b;--ink-soft:#3f545e;--accent:#0a554c;--line:#c9d4d1;
+    --display:Arial,Helvetica,sans-serif;--body:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif;
+  }
+
+  html,body{background:#fff;color:var(--ink);font-family:var(--body);font-size:8.3pt;line-height:1.14}
+  body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+
+  /* The source document is justified. Automatic hyphenation is what keeps
+     justified text from opening rivers between the words, but it costs more
+     than it buys here: it splits words such as "regression" across a line end,
+     and an ATS parser then reads "re" and "gression" instead of the keyword.
+     It is also not portable, so hyphens:manual keeps the page the same
+     wherever it is printed. The selectors carry .cv because the screen rule
+     above does, and a bare .cv-note here would lose to it. */
+  .cv .cv-note,.cv .role-entry li,.cv .competencies li,.cv .cert-list li,.cv .cv-def dd{
+    text-align:justify;-webkit-hyphens:manual;hyphens:manual;
+  }
+
+  .bar,.foot,.skip,.sprite,.cv-head,.no-print,.more,.cv-actions{display:none !important}
+  /* The reveal animation must not be running when the page is captured. Without
+     transition:none the browser starts fading a section in and prints it at
+     whatever opacity it had reached, which silently drops whole sections. */
+  .reveal,.reveal.pre{opacity:1 !important;transform:none !important;transition:none !important;animation:none !important}
+  *,*::before,*::after{transition:none !important;animation:none !important}
+  /* no ligatures on paper: a parser without Unicode normalisation reads "ﬂaky" and "Conﬂuence" instead of the keywords */
+  *{font-variant-ligatures:none !important;font-feature-settings:"liga" 0,"clig" 0 !important}
+
+  .wrap{max-width:none;padding:0}
+  section{padding:0;border:0 !important}
+  main{padding-bottom:0}
+  .cv{padding-top:0}
+
+  .print-head{display:block;margin-bottom:8pt;padding-bottom:5pt;border-bottom:1.4pt solid var(--accent)}
+  .print-name{font-family:var(--display);font-weight:600;font-size:18pt;line-height:1.05;letter-spacing:-.02em;margin:0 0 2pt}
+  .print-role{font-family:var(--mono);font-size:8.0pt;color:var(--accent);margin:0 0 3pt}
+  .print-contact{font-size:7.8pt;color:var(--ink-soft);margin:0;white-space:nowrap}
+
+  .cv-block{margin-bottom:4.5pt}
+  .cv h2{
+    font-family:var(--display);font-size:9pt;margin-bottom:3pt;padding-bottom:1.5pt;
+    text-transform:uppercase;letter-spacing:.055em;
+    border-bottom:.6pt solid var(--line);color:var(--accent);
+    break-after:avoid;page-break-after:avoid;
+  }
+  .cv-note{font-size:8.5pt;color:var(--ink);max-width:none;margin-bottom:2.5pt}
+
+  /* An entry no longer refuses to split. Keeping every role whole left a hand's
+     width of empty page above each break, which is what pushed the document onto
+     a third page. The title still travels with its dates and first lines. */
+  .role-entry{margin-bottom:3.4pt;max-width:none}
+  .role-entry h3,.role-entry .meta{break-after:avoid;page-break-after:avoid}
+  .role-entry li{break-inside:avoid;page-break-inside:avoid}
+  .role-entry h3{font-size:9pt;margin-bottom:.5pt}
+  /* the company and dates are ordinary text in the source, not a typewriter
+     face in colour; on paper that reads as a different document */
+  .role-entry .meta{font-family:var(--body);font-size:8pt;margin-bottom:2pt;color:var(--ink);font-style:italic}
+  .role-entry ul{padding-left:11pt;margin:0}
+  .role-entry li{font-size:8.2pt;color:var(--ink);margin-bottom:.5pt}
+
+  /* One reading column on paper. A parser walks the page top to bottom, and
+     two columns of skills side by side are where a CV scanner interleaves them.
+     The label sits beside its list instead, which is compact and stays linear. */
+  .cv-cols{display:block}
+  .cv-def{display:block;margin:0}
+  .cv-def dt{display:inline;font-family:var(--body);font-weight:600;font-size:8.3pt;color:var(--ink);margin:0}
+  .cv-def dt::after{content:": "}
+  .cv-def dd{display:inline;font-size:8.3pt;color:var(--ink);margin:0}
+  .cv-def dd::after{content:"";display:block;height:2.4pt}
+
+  /* real bullets, one per line, exactly as the source document has them */
+  .competencies{display:block;list-style:disc;padding-left:11pt;margin:0}
+  .competencies li{position:static;display:list-item;padding-left:0;font-size:8.3pt;color:var(--ink);margin-bottom:.3pt}
+  .competencies li::before{content:none}
+
+  /* every certification prints, whatever the on screen toggle says */
+  .cert-list{display:block;list-style:disc;padding-left:11pt;margin:0}
+  .cert-list li,.cert-extra{
+    display:list-item !important;position:static;padding-left:0;
+    font-size:8.3pt;color:var(--ink);margin-bottom:.3pt;
+  }
+  .cert-list li::before{content:none}
+
+  a{color:var(--ink);text-decoration:none}
+  .cv-block:last-child{margin-bottom:0}
+}
