@@ -467,8 +467,13 @@ textarea{min-height:132px;resize:vertical}
 .sticky-cta:hover{background:var(--teal)}
 
 /* ---------- reveal ---------- */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
-.reveal.is-visible{opacity:1;transform:none}
+/* Only a block the script has marked starts hidden. Hiding every .reveal from
+   the stylesheet meant the CV was blank for anyone whose browser did not run
+   main.js: the opacity never came back, because the thing that returns it is
+   the script itself. The page now reads in full without JavaScript, and the
+   animation is what is added on top. index.html already works this way. */
+.reveal.pre{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.pre.is-visible{opacity:1;transform:none}
 .facts:hover,.direct:hover{
   transform:translateY(-4px);
   box-shadow:0 26px 46px -30px rgba(18,34,43,.5);
