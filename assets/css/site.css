@@ -510,6 +510,20 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   opacity:0;pointer-events:none;transform:translate(-50%,6px) scale(.94);transition:opacity .3s var(--ease),transform .3s var(--ease)}
 .hello::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:var(--surface);border-right:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);transform:translateX(-50%) rotate(45deg)}
 .avatar.cut:is(:hover,:focus-visible,.on) .hello{opacity:1;transform:translate(-50%,-100%) scale(1)}
+
+/* Beside the portrait, not over it. The portrait grew to take the height the
+   window has to spare, and above it there is no longer room: the bubble came
+   up under the sticky menu. From 768px up there is room to its right, so it
+   sits there, level with the face, with its arrow on its left edge. Narrower
+   than that it stays above, where the portrait is at its 200px floor and the
+   page has no room beside it. */
+@media (min-width:768px){
+  .hello{left:94%;top:30%;transform:translate(-6px,-50%) scale(.94)}
+  .hello::after{left:-6px;top:50%;bottom:auto;
+    border-right:0;border-bottom:1px solid var(--line-strong);border-left:1px solid var(--line-strong);
+    transform:translateY(-50%) rotate(45deg)}
+  .avatar.cut:is(:hover,:focus-visible,.on) .hello{transform:translate(10px,-50%) scale(1)}
+}
 @media (max-width:640px){ .home{padding-top:72px} }
 
 /* ---------- Me, dark theme: a thin light halo all around the cut-out, so the hair edge melts into light.
