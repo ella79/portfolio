@@ -384,7 +384,14 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
 .foot-inner{min-height:52px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));font-size:.8125rem;color:var(--soft)}
 .foot-links{display:flex;gap:4px}
 .foot-links a{display:grid;place-items:center;width:34px;height:34px;border-radius:8px;color:var(--soft)}
-.foot-links a:hover{color:var(--pri);background:var(--pri-wash)}
+/* The hovered icon wears the cobalt pill the current page's menu item wears,
+   deep enough to be seen here. It used to paint --pri-wash, the same value
+   that item carries - but that item sits on --surface, where the wash reads,
+   and the footer bar is itself all but the colour of the wash, so on the light
+   theme nothing happened under the pointer. The pill is now mixed from --pri
+   itself, 16% of it over the surface, inside a hairline of the same cobalt. */
+.foot-links a{transition:background-color .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
+.foot-links a:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 16%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 38%,transparent)}
 .foot-links svg{width:17px;height:17px}
 .proto{font-family:var(--mono);font-size:.6875rem;color:var(--gold)}
 .ver{font-family:var(--mono);font-size:.6875rem;color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:8px}
