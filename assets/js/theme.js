@@ -8,7 +8,19 @@
     root.setAttribute("data-theme", saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"));
   } catch (e) {}
 
+  /* An address like cv.html#home names a section that lives on the home page,
+     not here: it is a leftover from an old link or from the address bar's
+     memory. The page itself is the right one, so the address is tidied rather
+     than the visitor sent to a 404. The home page keeps its own handling,
+     which maps the anchors the redesign replaced, so it is left alone. */
   document.addEventListener("DOMContentLoaded", function () {
+    var hash = location.hash.slice(1);
+    if (hash && history.replaceState && !document.querySelector('script[src*="home.js"]')) {
+      var target = null;
+      try { target = document.getElementById(decodeURIComponent(hash)); } catch (e) { target = document.getElementById(hash); }
+      if (!target) history.replaceState(null, "", location.pathname + location.search);
+    }
+
     var button = document.getElementById("theme");
     var bar = document.getElementById("bar");
     function label() {
