@@ -26,6 +26,8 @@
    not only a sentence */
 .cv-head .cv-role .sep,.cv-head .cv-contact .sep{color:var(--gold-fill)}
 .cv-head .cv-role .first{color:var(--ink);font-weight:500}
+/* the surname sits in cobalt, as it does on the home page */
+.cv-head h1 .last{color:var(--pri)}
 .cv-head .eyebrow::before{background:var(--gold-fill);width:28px;height:2px;border-radius:1px}
 .cv-head .cv-contact a:hover{color:var(--pri)}
 
