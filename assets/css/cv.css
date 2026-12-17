@@ -161,7 +161,10 @@
 
   /* the bands are a screen idea; paper keeps the plain column */
   .cv-block{margin-bottom:4.5pt}
-  .cv-sec,.cv-sec.band{padding:0;background:none}
+  /* the bands and their spacing are a screen idea. Each selector that sets
+     them is named again here, because two of them outrank a bare .cv-sec. */
+  .cv-sec,.cv-sec.band,section.band + .cv-sec,.cv-first,.cv-sec:last-of-type{padding:0;background:none}
+  .cv .cv-edu .role-entry{margin-bottom:3.4pt}
   .cv h2{
     font-family:var(--display);font-size:9pt;margin-bottom:3pt;padding-bottom:1.5pt;
     text-transform:uppercase;letter-spacing:.055em;
@@ -187,9 +190,17 @@
   /* One reading column on paper. A parser walks the page top to bottom, and
      two columns of skills side by side are where a CV scanner interleaves them.
      The label sits beside its list instead, which is compact and stays linear. */
-  .cv-cols,.cv-lang{display:block}
-  .cv .cv-edu .role-entry{padding-left:0}
-  .cv .cv-edu .role-entry::before{content:none}
+  .cv-cols{display:block}
+  /* the languages stand two abreast on paper, as they do in the source
+     document: Romanian and English on the left, Italian and Spanish beside
+     them. The pairs are inline, so a column cannot split one. */
+  .cv .cv-lang{display:block;columns:2;column-gap:16pt}
+  .cv .cv-lang .lang{break-inside:avoid;page-break-inside:avoid}
+  /* a degree carries a bullet on paper too; the screen draws it as a gold
+     disc of its own, which has to be unmade before the glyph can show */
+  .cv .cv-edu .role-entry{padding-left:11pt}
+  .cv .cv-edu .role-entry::before{content:"\2022";left:2pt;top:0;width:auto;height:auto;
+    background:none;border-radius:0;color:var(--ink);font-size:8.3pt;line-height:1.14}
   .cv-def{display:block;margin:0}
   .cv-def dt{display:inline;font-family:var(--body);font-weight:600;font-size:8.3pt;color:var(--ink);margin:0}
   .cv-def dt::after{content:": "}
@@ -197,8 +208,10 @@
   .cv-def dd::after{content:"";display:block;height:2.4pt}
 
   /* real bullets, one per line, exactly as the source document has them */
-  .competencies{display:block;list-style:disc;padding-left:11pt;margin:0}
-  .competencies li{position:static;display:list-item;padding-left:0;font-size:8.3pt;color:var(--ink);margin-bottom:.3pt}
+  /* two columns, seven to a column, exactly as the source document sets them */
+  .competencies{display:block;list-style:disc;padding-left:11pt;margin:0;columns:2;column-gap:16pt}
+  .competencies li{position:static;display:list-item;padding-left:0;font-size:8.3pt;color:var(--ink);margin-bottom:.3pt;
+    break-inside:avoid;page-break-inside:avoid}
   .competencies li::before{content:none}
 
   /* every certification prints, whatever the on screen toggle says */
