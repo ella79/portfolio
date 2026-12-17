@@ -3,7 +3,7 @@
   color-scheme:light;
   --bg:#ECEFF5; --surface:#FFFFFF; --ink:#15191E; --soft:#4B5563; --faint:#5F6772;
   --line:#D5DBE5; --line-strong:#B7C0CD; --band:#DFE6F2;
-  --pri:#2450C8; --pri-hover:#1B3E9E; --pri-wash:#E8EEFB; --on-pri:#FFFFFF;
+  --pri:#2450C8; --pri-hover:#1B3E9E; --pri-wash:#E8EEFB; --on-pri:#FFFFFF; --link-hover:#0B1E63;
   --gold:#7A5412; --gold-fill:#D9A441; --gold-wash:#F6EEDC; --hl:#B07F0A;
   --slate:#374151; --slate-wash:#EBEEF2;
   --panel:#121417; --panel-line:#262B32; --panel-text:#C9D0D8;
@@ -19,7 +19,7 @@
   color-scheme:dark;
   --bg:#1F2328; --surface:#2C3239; --ink:#ECEEF1; --soft:#B0B8C2; --faint:#9AA3AD;
   --line:#3A414A; --line-strong:#4B535E; --band:#262B32;
-  --pri:#8FAEFF; --pri-hover:#AEC4FF; --pri-wash:#2A3552; --on-pri:#1F2328;
+  --pri:#8FAEFF; --pri-hover:#AEC4FF; --pri-wash:#2A3552; --on-pri:#1F2328; --link-hover:#DCE6FF;
   --gold:#E3B866; --gold-fill:#E3B866; --gold-wash:#3A3222; --hl:#E3B866;
   --slate:#C8CFD8; --slate-wash:#343A43;
   --panel:#16191D; --panel-line:#2E343C;
@@ -33,8 +33,14 @@ a{color:var(--pri);text-underline-offset:3px;text-decoration-thickness:1px;trans
 /* The underline going from 1px to 2px was the whole of the hover state, and at
    that size it reads as nothing at all: the pointer lands on a link and the page
    looks unchanged. The colour shift is what carries it, and it does not depend
-   on noticing a hairline. */
-a:hover{color:var(--pri-hover);text-decoration-thickness:2px}
+   on noticing a hairline.
+   The underline keeps its 1px at rest and on hover: at this size the step to
+   2px reads as a heavy rule under the word rather than as a response.
+   Only a link with no class of its own: a button, the mark, a nav item and the
+   social icons each set their own colour, and this rule outranks them. On
+   .btn-p, whose hover paints the background --pri-hover, it painted the label
+   the same value and the text disappeared into it. */
+a:not([class]):hover{color:var(--link-hover)}
 :focus-visible{outline:2px solid var(--pri);outline-offset:3px;border-radius:4px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 p{margin:0;text-wrap:pretty}
@@ -61,7 +67,7 @@ section.band + section{padding-top:var(--section)}
 section.graphite{
   color-scheme:dark;background:#15191E;padding-bottom:var(--section);
   --bg:#15191E; --surface:#1E232A; --ink:#E8EAED; --soft:#A3ABB5; --faint:#8A929C;
-  --line:#2A3038; --line-strong:#3A424C; --pri:#86A6FF; --pri-hover:#A9C0FF; --pri-wash:#1F2A45; --on-pri:#121417;
+  --line:#2A3038; --line-strong:#3A424C; --pri:#86A6FF; --pri-hover:#A9C0FF; --pri-wash:#1F2A45; --on-pri:#121417; --link-hover:#DCE6FF;
   --gold:#E0B25C; --gold-fill:#E0B25C; --gold-wash:#2E2718; --hl:#E0B25C;
   color:var(--ink);
 }
