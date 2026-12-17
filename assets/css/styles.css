@@ -23,10 +23,10 @@
   --panel:#0e1e26;
   --panel-line:#223a45;
   --panel-text:#c6d7dd;
-  --font-display:"Archivo",Georgia,sans-serif;
-  --font-script:"Allura","Segoe Script","Brush Script MT",cursive;
-  --font-body:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;
-  --font-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --font-display:Arial,Helvetica,sans-serif;
+  --font-script:Arial,Helvetica,sans-serif;
+  --font-body:Arial,Helvetica,sans-serif;
+  --font-mono:Arial,Helvetica,sans-serif;
   --header-h:76px;
   --max:1120px;
 }
@@ -467,8 +467,13 @@ textarea{min-height:132px;resize:vertical}
 .sticky-cta:hover{background:var(--teal)}
 
 /* ---------- reveal ---------- */
-.reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
-.reveal.is-visible{opacity:1;transform:none}
+/* Only a block the script has marked starts hidden. Hiding every .reveal from
+   the stylesheet meant the CV was blank for anyone whose browser did not run
+   main.js: the opacity never came back, because the thing that returns it is
+   the script itself. The page now reads in full without JavaScript, and the
+   animation is what is added on top. index.html already works this way. */
+.reveal.pre{opacity:0;transform:translateY(14px);transition:opacity .6s ease,transform .6s ease}
+.reveal.pre.is-visible{opacity:1;transform:none}
 .facts:hover,.direct:hover{
   transform:translateY(-4px);
   box-shadow:0 26px 46px -30px rgba(18,34,43,.5);
@@ -856,8 +861,8 @@ textarea{min-height:132px;resize:vertical}
 .ring-track{fill:none;stroke:var(--line);stroke-width:9}
 .ring-fill{fill:none;stroke:var(--teal);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset 1.1s ease}
 .ring-fill.is-off{stroke:var(--amber)}
-.ring-v{fill:var(--ink);font-family:"Archivo",Georgia,sans-serif;font-size:1.65rem;font-weight:600;text-anchor:middle}
-.ring-l{fill:var(--ink-soft);font-family:"IBM Plex Mono",monospace;font-size:.62rem;text-anchor:middle}
+.ring-v{fill:var(--ink);font-family:Arial,Helvetica,sans-serif;font-size:1.65rem;font-weight:600;text-anchor:middle}
+.ring-l{fill:var(--ink-soft);font-family:Arial,Helvetica,sans-serif;font-size:.62rem;text-anchor:middle}
 .legend{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
 .legend li{display:flex;align-items:center;gap:10px;font-size:.8125rem;color:var(--ink-soft)}
 /* Colour alone would still ask a red green reader to separate failed from
