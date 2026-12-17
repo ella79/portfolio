@@ -29,8 +29,12 @@
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:clamp(1rem,.96rem + .2vw,1.0625rem);line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:var(--footer-h);transition:background-color .3s var(--ease),color .3s var(--ease)}
 img{max-width:100%;display:block}
-a{color:var(--pri);text-underline-offset:3px;text-decoration-thickness:1px}
-a:hover{text-decoration-thickness:2px}
+a{color:var(--pri);text-underline-offset:3px;text-decoration-thickness:1px;transition:color .2s var(--ease)}
+/* The underline going from 1px to 2px was the whole of the hover state, and at
+   that size it reads as nothing at all: the pointer lands on a link and the page
+   looks unchanged. The colour shift is what carries it, and it does not depend
+   on noticing a hairline. */
+a:hover{color:var(--pri-hover);text-decoration-thickness:2px}
 :focus-visible{outline:2px solid var(--pri);outline-offset:3px;border-radius:4px}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 p{margin:0;text-wrap:pretty}
@@ -85,12 +89,12 @@ section.graphite + section{padding-top:var(--section)}
 :root[data-theme="dark"] .theme .moon{display:none}
 
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;white-space:nowrap;border-radius:6px;font:500 .9375rem/1 var(--body);border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;white-space:nowrap;border-radius:6px;font:500 .9375rem/1 var(--body);border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)}
 .btn svg{width:16px;height:16px;flex:none}
 .btn-p{background:var(--pri);color:var(--on-pri)}
-.btn-p:hover{background:var(--pri-hover);text-decoration:none}
+.btn-p:hover{background:var(--pri-hover);text-decoration:none;transform:translateY(-1px)}
 .btn-s{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
-.btn-s:hover{border-color:var(--ink);text-decoration:none}
+.btn-s:hover{border-color:var(--ink);text-decoration:none;transform:translateY(-1px)}
 
 /* ---------- home ---------- */
 .home{position:relative;overflow:hidden;min-height:calc(100svh - var(--header-h) - var(--footer-h));display:grid;align-items:center;padding-block:clamp(40px,6vw,72px)}
@@ -306,7 +310,8 @@ section.graphite + section{padding-top:var(--section)}
 .art-meta b{color:var(--pri);font-weight:500}
 .reads-foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:24px}
 .btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
-.btn[aria-disabled="true"]:hover{border-color:var(--line-strong)}
+/* a button that cannot be used does not answer the pointer */
+.btn[aria-disabled="true"]:hover{border-color:var(--line-strong);transform:none}
 .soon-note{font-family:var(--mono);font-size:.6875rem;color:var(--faint)}
 @media (max-width:640px){
   .reads-row{grid-template-columns:1fr 1fr;row-gap:14px}
@@ -404,6 +409,7 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
   .pre,.radar.wait .rl{opacity:1;transform:none}
+  .btn:hover,.socials a:hover,.art:hover{transform:none}
   .sweep{display:none}
 }
 
