@@ -121,12 +121,16 @@
 @media print{
   @page{size:A4;margin:10mm 12mm}
 
-  :root{
+  /* Paper is always the light, ATS-friendly palette, whichever theme the
+     screen is wearing. :root[data-theme="dark"] carries more weight than a
+     bare :root, so the printed page has to match it selector for selector or
+     it comes out of the printer black with pale grey text. */
+  :root,:root[data-theme]{
     --ink:#12222b;--ink-soft:#3f545e;--accent:#0a554c;--line:#c9d4d1;
     --display:Arial,Helvetica,sans-serif;--body:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif;
   }
 
-  html,body{background:#fff;color:var(--ink);font-family:var(--body);font-size:8.3pt;line-height:1.14}
+  html,body{background:#fff !important;color:var(--ink) !important;font-family:var(--body);font-size:8.3pt;line-height:1.14}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
   /* The source document is justified. Automatic hyphenation is what keeps
@@ -160,10 +164,18 @@
   .print-contact{font-size:7.8pt;color:var(--ink-soft);margin:0;white-space:nowrap}
 
   /* the bands are a screen idea; paper keeps the plain column */
-  .cv-block{margin-bottom:4.5pt}
   /* the bands and their spacing are a screen idea. Each selector that sets
      them is named again here, because two of them outrank a bare .cv-sec. */
   .cv-sec,.cv-sec.band,section.band + .cv-sec,.cv-first,.cv-sec:last-of-type{padding:0;background:none}
+  /* One measure of air before every heading, so the sections sit apart by the
+     same amount all down the page. Each block has to end flush for that to
+     hold: a trailing margin on the last entry of one section reads as a wider
+     gap before the next. */
+  section.cv-sec + section.cv-sec{padding-top:8pt}
+  .cv-block{margin-bottom:0}
+  .cv .competencies,.cv .cert-list,.cv .cv-def,.cv .cv-lang{margin-bottom:0}
+  .cv .role-entry:last-child,.cv .cv-edu .role-entry:last-child{margin-bottom:0}
+  .cv .cv-lang .lang:last-child{margin-bottom:0}
   .cv .cv-edu .role-entry{margin-bottom:3.4pt}
   .cv h2{
     font-family:var(--display);font-size:9pt;margin-bottom:3pt;padding-bottom:1.5pt;
