@@ -155,6 +155,31 @@ test.describe('home page', () => {
     expect(overlaps).toBe(0);
   });
 
+  // The hero's cue sat half under the fixed footer, which took the pointer as
+  // well as the view: the link was visible, half of it, and answered nothing.
+  // Both halves of that are worth holding: the pointer has to reach it, and
+  // reaching it has to show.
+  test('the hero cue is reachable and answers the pointer', async ({ page }) => {
+    const cue = page.locator('.cue');
+    await expect(cue).toBeVisible();
+
+    const reached = await cue.evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(
+        Math.round(r.x + r.width / 2),
+        Math.round(r.y + r.height / 2),
+      );
+      return !!hit?.closest('.cue');
+    });
+    expect(reached, 'the pointer lands on the cue, not on the footer over it').toBe(true);
+
+    const colour = () => cue.evaluate((el) => getComputedStyle(el).color);
+    const rest = await colour();
+    await cue.hover();
+    await page.waitForTimeout(400);
+    expect(await colour()).not.toBe(rest);
+  });
+
   // The four group cards beside the radar had no hover state at all, so
   // pointing at them read as the section being a picture rather than a
   // control. Colour, not only the lift, because a lift alone is invisible to
