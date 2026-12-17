@@ -119,7 +119,9 @@
 .print-head{display:none}
 
 @media print{
-  @page{size:A4;margin:10mm 12mm}
+  /* the master sets its text 522pt wide on A4: 13mm of paper each side,
+     12mm at the head. Every size below is its own, read off its PDF. */
+  @page{size:A4;margin:11mm 13mm}
 
   /* Paper is always the light, ATS-friendly palette, whichever theme the
      screen is wearing. :root[data-theme="dark"] carries more weight than a
@@ -132,7 +134,7 @@
     --display:Arial,Helvetica,sans-serif;--body:Arial,Helvetica,sans-serif;--mono:Arial,Helvetica,sans-serif;
   }
 
-  html,body{background:#fff !important;color:var(--ink) !important;font-family:var(--body);font-size:8.3pt;line-height:1.14}
+  html,body{background:#fff !important;color:var(--ink) !important;font-family:var(--body);font-size:7.35pt;line-height:1.28}
   body{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 
   /* The source document is justified. Automatic hyphenation is what keeps
@@ -161,12 +163,12 @@
   .cv{padding-top:0}
 
   .print-head{display:block;margin-bottom:8pt;padding-bottom:5pt;border-bottom:1.4pt solid var(--accent)}
-  .print-name{font-family:var(--display);font-weight:600;font-size:18pt;line-height:1.05;letter-spacing:-.02em;margin:0 0 2pt}
+  .print-name{font-family:var(--display);font-weight:600;font-size:21.75pt;line-height:1.05;letter-spacing:-.02em;margin:0 0 2pt}
   /* both lines reach the right margin, as they do in the master: the words
      are spread across the full measure instead of trailing off mid-column. */
-  .print-role{font-family:var(--mono);font-size:8.0pt;color:var(--accent);margin:0 0 3pt;
+  .print-role{font-family:var(--mono);font-size:9.4pt;color:var(--accent);margin:0 0 3pt;
     text-align:justify;text-align-last:justify}
-  .print-contact{font-size:7.8pt;color:var(--ink-soft);margin:0;
+  .print-contact{font-size:8.25pt;color:var(--ink-soft);margin:0;
     text-align:justify;text-align-last:justify}
 
   /* the bands are a screen idea; paper keeps the plain column */
@@ -177,38 +179,40 @@
      same amount all down the page. Each block has to end flush for that to
      hold: a trailing margin on the last entry of one section reads as a wider
      gap before the next. */
-  section.cv-sec + section.cv-sec{padding-top:8pt}
+  section.cv-sec + section.cv-sec{padding-top:5pt}
   .cv-block{margin-bottom:0}
   .cv .competencies,.cv .cert-list,.cv .cv-def,.cv .cv-lang{margin-bottom:0}
   .cv .role-entry:last-child,.cv .cv-edu .role-entry:last-child{margin-bottom:0}
-  /* A job is read as one thing, so it travels to the next sheet whole rather
-     than leaving its title and a bullet or two stranded at the foot of a page,
-     the way the source document does it. */
+  /* A long job must be allowed to run over the foot of the page: holding one
+     together whole left a third of page one empty and pushed the document
+     onto a third sheet. The title and its company line still travel with the
+     first bullets, so nothing is stranded alone at the bottom. */
+  .role-entry > ul > li:first-child{break-before:avoid;page-break-before:avoid}
   .role-entry{break-inside:avoid;page-break-inside:avoid}
   .cv h2{break-after:avoid;page-break-after:avoid}
   .cv .cv-lang .lang:last-child{margin-bottom:0}
-  .cv .cv-edu .role-entry{margin-bottom:3.4pt}
+  .cv .cv-edu .role-entry{margin-bottom:3pt}
   .cv h2{
-    font-family:var(--display);font-size:9pt;margin-bottom:3pt;padding-bottom:1.5pt;
+    font-family:var(--display);font-size:8.25pt;margin-bottom:2.5pt;padding-bottom:1.5pt;
     text-transform:uppercase;letter-spacing:.055em;
     border-bottom:.6pt solid var(--line);color:var(--accent);
     break-after:avoid;page-break-after:avoid;
   }
   .cv h2::after{content:none}
-  .cv-note{font-size:8.5pt;color:var(--ink);max-width:none;margin-bottom:2.5pt}
+  .cv-note{font-size:7.35pt;color:var(--ink);max-width:none;margin-bottom:2.5pt}
 
   /* An entry no longer refuses to split. Keeping every role whole left a hand's
      width of empty page above each break, which is what pushed the document onto
      a third page. The title still travels with its dates and first lines. */
-  .role-entry{margin-bottom:3.4pt;max-width:none}
+  .role-entry{margin-bottom:4pt;max-width:none}
   .role-entry h3,.role-entry .meta{break-after:avoid;page-break-after:avoid}
   .role-entry li{break-inside:avoid;page-break-inside:avoid}
-  .role-entry h3{font-size:9pt;margin-bottom:.5pt}
+  .role-entry h3{font-size:7.65pt;margin-bottom:1pt}
   /* the company and dates are ordinary text in the source, not a typewriter
      face in colour; on paper that reads as a different document */
-  .role-entry .meta{font-family:var(--body);font-size:8pt;margin-bottom:2pt;color:var(--ink);font-style:italic}
+  .role-entry .meta{font-family:var(--body);font-size:7.35pt;margin-bottom:3pt;color:var(--ink);font-style:italic}
   .role-entry ul{padding-left:11pt;margin:0}
-  .role-entry li{font-size:8.2pt;color:var(--ink);margin-bottom:.5pt}
+  .role-entry li{font-size:7.35pt;color:var(--ink);margin-bottom:1pt}
 
   /* One reading column on paper. A parser walks the page top to bottom, and
      two columns of skills side by side are where a CV scanner interleaves them.
@@ -223,17 +227,18 @@
      disc of its own, which has to be unmade before the glyph can show */
   .cv .cv-edu .role-entry{padding-left:11pt}
   .cv .cv-edu .role-entry::before{content:"\2022";left:2pt;top:0;width:auto;height:auto;
-    background:none;border-radius:0;color:var(--ink);font-size:8.3pt;line-height:1.14}
+    background:none;border-radius:0;color:var(--ink);font-size:7.35pt;line-height:1.33}
   .cv-def{display:block;margin:0}
-  .cv-def dt{display:inline;font-family:var(--body);font-weight:600;font-size:8.3pt;color:var(--ink);margin:0}
+  .cv-def dt{display:inline;font-family:var(--body);font-weight:600;font-size:7.35pt;color:var(--ink);margin:0}
   .cv-def dt::after{content:": "}
-  .cv-def dd{display:inline;font-size:8.3pt;color:var(--ink);margin:0}
+  .cv-def dd{display:inline;font-size:7.35pt;color:var(--ink);margin:0}
   .cv-def dd::after{content:"";display:block;height:2.4pt}
 
   /* real bullets, one per line, exactly as the source document has them */
   /* two columns, seven to a column, exactly as the source document sets them */
-  .competencies{display:block;list-style:disc;padding-left:11pt;margin:0;columns:2;column-gap:16pt}
-  .competencies li{position:static;display:list-item;padding-left:0;font-size:8.3pt;color:var(--ink);margin-bottom:.3pt;
+  /* the two columns stand a little clear of the heading, as in the master */
+  .competencies{display:block;list-style:disc;padding-left:11pt;margin:4pt 0 0;columns:2;column-gap:16pt}
+  .competencies li{position:static;display:list-item;padding-left:0;font-size:7.35pt;color:var(--ink);margin-bottom:1.2pt;
     break-inside:avoid;page-break-inside:avoid}
   .competencies li::before{content:none}
 
@@ -241,7 +246,7 @@
   .cert-list{display:block;list-style:disc;padding-left:11pt;margin:0}
   .cert-list li,.cert-list .cv-extra{
     display:list-item !important;position:static;padding-left:0;
-    font-size:8.3pt;color:var(--ink);margin-bottom:.3pt;
+    font-size:7.35pt;color:var(--ink);margin-bottom:.3pt;
   }
   /* every skill prints too, folded away on screen or not */
   .cv .cv-def dt.cv-extra,.cv .cv-def dd.cv-extra{display:inline !important}
