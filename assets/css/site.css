@@ -61,62 +61,19 @@ section[id]{scroll-margin-top:calc(var(--header-h) + 12px - var(--section))}
 .center .eyebrow{justify-content:center}
 .center .intro{margin-inline:auto}
 
-/* ---------- colour bands: every other section sits on a tint ----------
-   Reads used to be the exception: a graphite band that set its own near-black
-   palette and kept it in both themes, so a page in the light theme had one
-   almost-black stripe across it. It is an ordinary section now and follows
-   the theme like the rest.
-
-   The band moved from Reads to Contact rather than simply coming off, because
-   the graphite was doing two jobs. It marked Reads as its own thing, and it
-   also kept Reads from running into Projects, which is a band and sits right
-   above it. Tint Reads and the two merge into one long block; leave Reads
-   bare and it merges with Contact below instead. Handing the band to Contact
-   restores the alternation end to end - journey, skills, projects, reads,
-   contact - and no two touching sections share a tone in either theme. */
+/* Every other section sits on a tint: journey, projects, contact. Reads is
+   bare because Projects above it is tinted - the two would merge otherwise,
+   which is why the band sits on Contact rather than on Reads. */
 section.band{background:var(--band);padding-bottom:var(--section)}
 section.band + section{padding-top:var(--section)}
 
 
 /* ---------- header ---------- */
 .bar{position:sticky;top:0;z-index:50;height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
-/* --bg and not --bar, so the bar is opaque.
-
-   --bar is rgba(...,.86), and it was written for a bar that carried a
-   backdrop-filter: the sixth of the page that came through was smeared by a
-   12px blur into a wash, which is the frosted look it was after. The filter
-   is gone - it was why the bar went unpainted during a scroll - and without
-   it that same sixth comes through sharp. Scrolled onto the articles, their
-   headlines were plainly readable straight across the bar, behind the tabs.
-   Translucency with nothing to soften it is not a lighter bar, it is a
-   dirty one.
-
-   --bg is the same colour at full opacity, so the bar reads exactly as it
-   was meant to and nothing shows through it. What separates it from the
-   page is what always did: the border that appears along its bottom once
-   the page is scrolled. The footer keeps --bar and its filter: it is fixed
-   rather than sticky, which is the better supported case, and it has never
-   been seen to flicker. */
-/* The bar had backdrop-filter and no longer does, and that is the whole of
-   the fix for a menu that vanished on every jump.
-
-   A sticky element that carries a backdrop-filter can be dropped from the
-   paint for the duration of a scroll. Tap a tab and the bar - pills, labels
-   and all - is simply not drawn until the page comes to rest. Nothing is
-   wrong with it: measured frame by frame through the scroll it sits at
-   top:0 at its full height the entire time. It is only never painted.
-
-   Moving the filter to a pseudo-element fixed it on one machine and not on
-   another, which is the signal to stop: whether the bar is drawn was
-   depending on the graphics path underneath it. The bar is the one piece of
-   the page that has to be there at every moment, so it is not the place for
-   an effect that is only usually painted. It is dropped.
-
-   What is lost is small. The background is rgba(...,.85) and was already
-   doing nearly all the work; the blur behind it was barely legible at that
-   opacity. The footer still carries one, and it is fixed rather than
-   sticky, which is the better supported case - but if it is ever seen to
-   flicker, this is the reason and this is the fix. */
+/* No backdrop-filter, and --bg rather than the translucent --bar: a sticky
+   element carrying a filter can go unpainted for a whole scroll, and without
+   the blur the page read straight through the bar. The footer keeps both; it
+   is fixed, not sticky, and has never flickered. */
 .bar.scrolled{border-bottom-color:var(--line)}
 .bar-inner{height:var(--header-h);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:.8125rem}
@@ -295,19 +252,10 @@ section.band + section{padding-top:var(--section)}
 
 /* ---------- skills: radar, rings are recency, quarters are groups, a sweep lights each skill as it passes ---------- */
 .radar-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-/* overflow:clip, because the sweep inside this box spins. The sweep is a disc,
-   but its box is the square the disc is drawn in, and a rotated square's
-   bounding box is wider than the square: this one swung between 353px and
-   499px inside a 393px phone, so every seven seconds the document grew up to
-   53px wider than the screen and the page could be panned sideways. That is
-   most of why the bar looked like it was disappearing - a sticky bar is
-   pinned vertically only, so a sideways pan slides it off the screen.
-
-   Clipping to this box costs nothing. A disc turned about its own centre
-   covers the same pixels at every angle, so only the empty corners are cut,
-   and measured here nothing else in the radar - rings, axes, both sets of
-   labels - reaches the edge of the box, let alone past it. clip and not
-   hidden: hidden would make this a scroll container, and clip does not. */
+/* overflow:clip, because the sweep spins and a rotated square's bounding box
+   is wider than the square - up to 53px past a 393px screen, so the page
+   could be panned sideways. Only the empty corners are cut; clip, not hidden,
+   so this does not become a scroll container. */
 .radar{position:relative;width:100%;max-width:640px;aspect-ratio:1;margin-inline:auto;--D:7s;overflow:clip}
 .radar svg.grid{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .radar .ring{fill:none;stroke:var(--line-strong);stroke-width:1}
@@ -377,14 +325,9 @@ section.band + section{padding-top:var(--section)}
 @keyframes popC{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
 .radar.dots .rl.sel .dot{box-shadow:0 0 0 4px var(--ink)}
 .radar-wrap.dots .sk-list{display:flex;flex-wrap:wrap;gap:6px}
-/* text-align:left, because a button centres its text by default and one of
-   these is long enough for that to show. Most chips are a word or two and
-   shrink to fit, so where the text sits inside them is not a question. The
-   Android one - "Mobile: Android (Android Studio Emulator, Crashlytics Beta,
-   HockeyApp, Fabric)" - is wider than the row, so it takes a row of its own,
-   wraps onto two lines, and those two lines were being centred in it while
-   its colour dot stayed at the far left. It read as a heading dropped into
-   a list of labels. They all start at the left now, next to their dot. */
+/* text-align:left, because a button centres its text and the longest chip
+   takes a row of its own and wraps - its two lines sat centred while its dot
+   stayed at the far left. */
 .sk-list button{font:500 .8125rem/1.2 var(--body);min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-align:left;cursor:pointer;transition:border-color .2s var(--ease)}
 .sk-list button .d{width:8px;height:8px;border-radius:2px;background:var(--c)}
 @media (hover:hover) and (pointer:fine){
@@ -544,41 +487,16 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   .pre.l,.pre.r{transform:translateY(22px)}
 }
 @media (max-width:640px){
-  /* ---------- the bar on a phone ----------
-     It used to be a strip that scrolled sideways: 460px of menu inside 348px
-     of screen, with Reads and Contact past the right edge under a fade. A
-     visitor has to work out that the strip scrolls at all before they can
-     even see those two, and a tall sideways scroller steals the vertical
-     swipe while they try. The strip is now a row of fixed tabs that fits:
-     five destinations share the width, and the two that do not fit sit
-     behind a "More" button, open to a tap and announced to a screen reader.
-     Nothing is past an edge, so nothing has to be discovered. */
+  /* The bar on a phone: a row of tabs that fits, rather than a strip that
+     scrolled sideways with Reads and Contact past the edge. Five share the
+     width; the other two sit behind "More". */
   :root{--header-h:92px}
 
-  /* ---------- fixed, not sticky ----------
-     The bar still went missing on a phone while the page moved, after the
-     backdrop-filter came off it. The filter was one reason it was not
-     painted; being sticky is the other, and the one that is left.
-
-     A sticky element is laid out in the flow and its offset is recomputed as
-     the page scrolls. On a phone that recomputation and the scroll do not
-     always happen together: momentum scrolling and the browser's own
-     collapsing toolbar both move the page without the bar being given a new
-     position in time, so for as long as the movement lasts the bar is drawn
-     where it no longer is - which, from the reader's seat, is gone. A fixed
-     element is not in the flow and has no offset to recompute: it is painted
-     against the viewport, and the scroll cannot leave it behind.
-
-     The evidence for this is in the page already. The footer below 768px is
-     the only other pinned thing here, it is fixed rather than sticky, and in
-     all of this it has never once been reported as flickering.
-
-     Taking the bar out of the flow leaves a gap of exactly its own height at
-     the top of the document, so body is given it back as padding. The
-     arithmetic is the same either way, which is why nothing below moves:
-     sticky, the bar occupied those pixels itself; fixed, the padding does.
-     The anchors need no change, because scroll-margin-top was already
-     measured in --header-h. */
+  /* Fixed, not sticky: a sticky bar's offset is recomputed as the page
+     scrolls, and on a phone that does not keep up with momentum scrolling or
+     a collapsing toolbar, so the bar is drawn where it no longer is. Out of
+     the flow it leaves a gap of its own height, which body takes back as
+     padding; scroll-margin-top already counts in --header-h. */
   .bar{position:fixed;left:0;right:0}
   body{padding-top:calc(var(--header-h) + env(safe-area-inset-top,0px))}
 
@@ -617,22 +535,11 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   .cvtxt{display:none}
   .icon-btn{width:36px;height:36px}
 
-  /* ---------- one row, once the script has moved the utilities ----------
-     The logo, the theme switch and the CV button took a line of their own
-     above the tabs: 92px out of a 660px screen, 14% of it, on a bar whose
-     menu is the thing you came to it for. The logo goes first and is not
-     moved anywhere, because it only ever led home and Home is the first
-     tab: keeping it would be offering the same destination twice at the
-     cost of the width the other five need. The theme switch and the CV
-     button move into the panel behind "More", under the two sections that
-     already live there, and they go in as labelled rows rather than bare
-     icons, which is what a panel reads as. What is left in the bar is one
-     row of six tabs at 56px, 8% of the screen.
-
-     None of it happens until the script has moved them. With no JavaScript
-     the bar keeps both of its lines and everything stays reachable where it
-     already is, which is why this hangs off a class the script sets rather
-     than off the width alone. */
+  /* One row, once the script has moved the utilities. The logo is dropped -
+     it only led home, and Home is the first tab - and the theme switch and
+     CV button join the "More" panel as labelled rows, taking the bar from
+     92px to 56px. Keyed off a class the script sets, not the width, so with
+     no JavaScript the bar keeps both lines and everything stays reachable. */
   .nav-compact{--header-h:56px}
   .nav-compact .bar-inner{grid-template-rows:none;grid-template-columns:minmax(0,1fr);column-gap:0}
   .nav-compact .mark{display:none}
