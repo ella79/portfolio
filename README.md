@@ -4,7 +4,10 @@ Portfolio and CV for **Emanuela Telescu**, Senior QA Automation Engineer.
 Live at <https://ella79.github.io/portfolio/>.
 
 Static HTML, CSS and vanilla JavaScript. No framework, no build step, no runtime
-dependencies. The only third party request the page makes is to Google Fonts.
+dependencies. Loading a page reaches one third party, Google Fonts. Sending the
+contact form reaches a second, Formspree, which is the only one that receives
+anything you typed; both are named in the privacy policy, and the Content
+Security Policy on every page allows those two origins and nothing else.
 
 ## Layout
 
@@ -29,8 +32,10 @@ dependencies. The only third party request the page makes is to Google Fonts.
 |-- scripts/serve.mjs            # the static server the tests and previews run on
 |-- scripts/verify-contract.mjs  # checks a report, published or on disk, against the contract
 |-- scripts/ci-summary.mjs       # turns the Playwright JSON report into the summary CI draws
-|-- tests/smoke.spec.ts          # Playwright smoke suite
-|-- tests/fixtures/              # one report that satisfies the contract, one that does not
+|-- tests/smoke.spec.ts          # the whole Playwright suite, one file
+|-- tests/fixtures/              # five stand-in Allure reports, for the contract check
+|-- playwright.config.ts         # two projects: desktop Chromium and a Pixel 7
+|-- sitemap.xml, robots.txt      # what search engines are pointed at
 |-- .github/workflows/           # ci.yml, contract.yml, deploy.yml
 \-- SECURITY.md, LICENSE.md      # hardening, and all rights reserved
 ```
@@ -51,10 +56,12 @@ few lines of Node with no dependencies, and it answers an unknown path with
 
 ## Tests
 
-Every check runs twice, on desktop Chromium and on a mobile viewport, and covers
-the paths a visitor actually takes: navigation and scroll state, the expandable
-timeline and skill bars, the contact form, the project cards, the QA suite runner
-and its dashboard, and the not found page.
+Every check runs twice, on desktop Chromium and on a Pixel 7 viewport, so the
+count on a green run is double the number of cases written. It covers the paths
+a visitor actually takes: navigation and scroll state, the phone bar and the
+sections it folds behind "More", the theme switch, the expandable timeline, the
+skills radar and its chips, the contact form, the project cards, the QA suite
+runner and its dashboard, the alternating section bands, and the not found page.
 
 All of it is hermetic. The runner page reads a report published by another
 repository, and the tests serve that report themselves rather than fetching it,
@@ -107,9 +114,11 @@ suite's own pipeline runs it on a freshly generated report and fails the publish
 instead of shipping one this page cannot read. The consumer states what it needs,
 the provider verifies it. Nothing needs a token, the contract is a public file.
 
-`tests/fixtures/` holds a report that satisfies the contract and one where a
-suite was renamed and a duration dropped. CI verifies both on every push: a
-checker that cannot fail is not a checker.
+`tests/fixtures/` holds five stand-in reports: `report` satisfies the contract,
+`report-two-engines` and `report-parent-engine` are shapes the suite has
+published, and `report-drifted` has a suite renamed and a duration dropped. CI
+verifies the first three pass and that the fourth fails - a checker that cannot
+fail is not a checker. `report-half-engine` is read by nothing at present.
 
 ## Deployment
 
