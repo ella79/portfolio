@@ -847,10 +847,14 @@ test.describe('qa suite runner', () => {
     // no Chromium, and no visual case that never ran on WebKit
     await expect(page.locator('#consoleLog')).not.toContainText('VR-01');
 
-    // the report follows the selection rather than opening at the top of a run
-    // the reader did not ask to see
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-webkit`);
+    /* The report follows the selection rather than opening at the top of a run
+       the reader did not ask to see. The link carries that on every screen;
+       the frame only exists to carry it where the report is embedded at all,
+       which a phone is not. */
     await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#suites/uid-webkit`);
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-webkit`);
+    }
 
     // A chip is inert while a replay is on, so the run has to be over before
     // the next one is pressed. The label says so: waiting on it is the only
@@ -868,14 +872,20 @@ test.describe('qa suite runner', () => {
     await page.getByRole('button', { name: /run Visual Regression/i }).click();
     await expect(page.locator('#consoleLog')).toContainText('VR-01: site header');
     await expect(page.locator('#consoleLog')).not.toContainText('TC-17');
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-visual`);
+    await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#suites/uid-visual`);
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-visual`);
+    }
 
     // pressing it again gives the whole run back, once this replay has ended
     await expect(runner).toBeEnabled();
     await chromium.click();
     await expect(chromium).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByRole('button', { name: /run the qa suites/i })).toBeEnabled();
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#`);
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    }
   };
 
   // A case that runs on two browsers is two results and one case. Showing only
@@ -1171,7 +1181,11 @@ test.describe('qa suite runner', () => {
 
     await expect(page.locator('#runnerResults')).toBeVisible();
     await expect(page.locator('#resultCards .result-card')).toHaveCount(2);
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#`);
+    // embedded where there is room for it; on a phone the link above is the way
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    }
     await expect(page.getByRole('button', { name: /run again/i })).toBeEnabled();
   });
 
@@ -1237,6 +1251,46 @@ test.describe('qa suite runner', () => {
      The published report carries twenty runs; the fixture above carries two,
      which is why nothing here ever saw it. What is asserted is the page's own
      width rather than the chart's, because that is the thing a visitor feels. */
+  /* The report is a desktop application with no viewport meta: it lays itself
+     out at 980px and its side nav alone is 184px, so in the ~350px a phone
+     gives this frame the nav takes half and nothing else fits. It also keeps
+     its own theme, so a dark page got a tall white rectangle set into it. On
+     a phone the page ends on the button that opens it in a tab, and the frame
+     is not merely hidden - it is never fetched. */
+  test('the embedded report is not shown, nor fetched, on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 700 });
+    let fetched = false;
+    await page.route(`${REPORT}/`, (route) => {
+      fetched = true;
+      return route.fulfill({ contentType: 'text/html', body: '<h1>Allure report</h1>' });
+    });
+    await page.reload();
+
+    await page.getByRole('button', { name: /run the qa suites/i }).click();
+    await expect(page.locator('#runnerResults')).toBeVisible();
+
+    await expect(page.locator('#allureFrame')).toBeHidden();
+    await expect(page.locator('#allureFrame')).not.toHaveAttribute('src', /./);
+    expect(fetched).toBe(false);
+
+    // the way to it stays, and the footer comes straight after
+    const link = page.locator('#reportLink');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', new RegExp(REPORT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const bar = await page.locator('.allure-embed').boundingBox();
+    const foot = await page.locator('.foot').boundingBox();
+    expect(foot!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
+  });
+
+  test('on a wide screen the report is still embedded', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.reload();
+    await page.getByRole('button', { name: /run the qa suites/i }).click();
+    await expect(page.locator('#runnerResults')).toBeVisible();
+    await expect(page.locator('#allureFrame')).toBeVisible();
+    await expect(page.locator('#allureFrame')).toHaveAttribute('src', /./);
+  });
+
   test('a full history chart does not push the page sideways on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 393, height: 700 });
     const runs = Array.from({ length: 20 }, (_, i) => ({ data: { duration: 40000 + i * 1500 } }));

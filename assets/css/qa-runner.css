@@ -353,6 +353,17 @@
 @media (max-width:640px){
   .slow li{grid-template-columns:minmax(0,1fr) auto}
   .slow-bar{display:none}
+
+  /* The embedded report stops here. It is a desktop application with no
+     viewport meta, so it lays itself out at 980px, and its side nav alone is
+     184px: of the ~350px this frame has, the nav takes half and the cards
+     meant to sit beside it have nowhere to go. It also keeps its own theme,
+     per its own origin, so what a dark page got was a tall white rectangle
+     set into it. The bar above stays, and its button opens the report in a
+     tab, where the phone scales all 980px of it as one piece. The page ends
+     on that button and the footer follows it. */
+  .allure-frame{display:none}
+  .allure-embed .embed-bar{border-bottom:0}
 }
 
 /* when the dashboard is showing, its band runs straight into the footer instead of leaving a strip of page background */

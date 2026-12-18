@@ -607,6 +607,14 @@
     pointReport();
   }
 
+  /* The width at which the embedded report stops being worth embedding. It is
+     the stylesheet's phone breakpoint, and the stylesheet hides the frame at
+     the same width; this is what keeps the page from fetching a whole report
+     it is not going to show. */
+  function tooNarrowToEmbed() {
+    return window.matchMedia("(max-width: 640px)").matches;
+  }
+
   /* Both the frame and the link beside it, so opening the report in a tab lands
      where the embedded one is. */
   function pointReport() {
@@ -1102,7 +1110,15 @@
     /* the report is a full application of its own, so it is fetched when it is
        asked for rather than on every visit to this page */
     pointReport();
-    if (frame && !frame.getAttribute("src")) {
+    /* Not on a phone. The report is a desktop application that ships no
+       viewport meta, so it lays itself out at 980px, and its side nav alone
+       is 184px. Of the ~350px an iframe has here the nav takes half, the
+       cards it means to put beside the nav have nowhere to go, and what is
+       embedded is a tall blank panel - in its own light theme, since it
+       keeps that per origin, so a dark page gets a white rectangle set into
+       it. The button above opens the same report in a tab, where the phone
+       scales all 980px of it as one piece. */
+    if (frame && !frame.getAttribute("src") && !tooNarrowToEmbed()) {
       frame.setAttribute("src", frame.getAttribute("data-src"));
     }
     results.classList.add("is-ready");
