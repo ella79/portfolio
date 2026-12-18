@@ -1483,18 +1483,52 @@ test.describe('the phone bar carries its utilities behind More', () => {
     await expect(cv).toHaveAttribute('download', /\.pdf$/);
   });
 
-  /* Switching the theme is not leaving the panel, so the panel stays up. The
-     two links and the CV do take you somewhere, so those still close it. */
-  test('the theme switch works inside the panel and leaves it open', async ({ page }) => {
+  /* Every row in the panel closes it, the theme switch included. The switch
+     used to be the exception - it changes the page you are already looking
+     at rather than taking you somewhere, so leaving the panel up was meant
+     to let you see the change. It read as the panel having failed to close,
+     and the part of the page it is there to show you is the part the open
+     panel covers. */
+  test('the theme switch works inside the panel and closes it', async ({ page }) => {
     await page.goto('/');
     await page.locator('#navMore').click();
+    await expect(page.locator('#navExtra')).toBeVisible();
+
     const before = await page.evaluate(() => document.documentElement.dataset.theme);
     await page.locator('#theme').click();
     expect(await page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
-    await expect(page.locator('#navExtra')).toBeVisible();
-
-    await page.locator('#navExtra a[href="#reads"]').click();
     await expect(page.locator('#navExtra')).toBeHidden();
+
+    // and it is still the switch, not a one-way trip: open again and go back
+    await page.locator('#navMore').click();
+    await page.locator('#theme').click();
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(before);
+    await expect(page.locator('#navExtra')).toBeHidden();
+  });
+
+  /* The bar is opaque. --bar is rgba(...,.86) and was written for a bar that
+     carried a backdrop-filter, which smeared what came through into a wash;
+     with the filter gone that sixth of the page came through sharp, and the
+     article headlines were readable straight across the bar. */
+  test('nothing shows through the bar', async ({ page }) => {
+    await page.goto('/');
+    const alpha = await page.locator('.bar').evaluate((e) => {
+      const bg = getComputedStyle(e).backgroundColor;
+      const m = bg.match(/rgba?\(([^)]+)\)/);
+      const parts = m![1].split(',').map((n) => parseFloat(n));
+      return parts.length > 3 ? parts[3] : 1;
+    });
+    expect(alpha).toBe(1);
+  });
+
+  /* A button centres its text, and one chip is long enough for that to show:
+     the Android one takes a row of its own, wraps onto two lines, and those
+     were centred while its colour dot stayed at the far left. */
+  test('the skill chips read from the left, next to their dot', async ({ page }) => {
+    await page.goto('/#skills');
+    const chip = page.locator('.sk-list button').first();
+    await expect(chip).toBeVisible();
+    expect(await chip.evaluate((e) => getComputedStyle(e).textAlign)).toBe('left');
   });
 
   /* A sticky element that carries a backdrop-filter can be dropped from the

@@ -90,13 +90,13 @@
       fold();
       narrow.addEventListener("change", fold);
       more.addEventListener("click", function (e) { e.stopPropagation(); open(extra.hidden); });
-      /* A tap inside the panel closes it, because the links and the CV all take
-         you somewhere. Switching the theme does not: it changes the page you
-         are already looking at, so the panel stays up and you can see it. */
-      extra.addEventListener("click", function (e) {
-        if (button && (e.target === button || button.contains(e.target))) return;
-        open(false);
-      });
+      /* Anything tapped in the panel closes it, the theme switch included. The
+         switch used to be the exception, on the reasoning that it changes the
+         page you are already looking at rather than taking you somewhere, so
+         leaving the panel up let you see the change. In the hand it reads as
+         the panel having failed to close: every other row shuts it, and the
+         page it is meant to show you is the part the open panel covers. */
+      extra.addEventListener("click", function () { open(false); });
       document.addEventListener("click", function (e) {
         if (!extra.hidden && e.target !== more && !extra.contains(e.target)) open(false);
       });
