@@ -37,6 +37,46 @@ const fillContactForm = async (page: Page) => {
 };
 
 test.describe('home page', () => {
+
+  /* The sections alternate between the page's own colour and a tint, and the
+     whole point of alternating is that two touching sections never land on
+     the same one. Reads used to be exempt: it carried a near-black palette
+     of its own and kept it in the light theme, so a light page had one
+     almost-black stripe across it. Taking that off is not enough on its own
+     - tint Reads and it merges into Projects above, leave it bare and it
+     merges into Contact below - so the band moved to Contact. This walks the
+     five in order, in both themes, and is what says the step is still there
+     at every seam. */
+  test('no two touching sections share a background, in either theme', async ({ page }) => {
+    for (const theme of ['light', 'dark'] as const) {
+      await page.evaluate((t) => localStorage.setItem('theme', t), theme);
+      await page.reload();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+
+      const tones = await page.evaluate(() =>
+        ['journey', 'skills', 'projects', 'reads', 'contact'].map((id) => {
+          const el = document.getElementById(id)!;
+          const own = getComputedStyle(el).backgroundColor;
+          // a bare section shows the page through it
+          const seen = own === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : own;
+          return { id, seen };
+        }),
+      );
+
+      for (let i = 1; i < tones.length; i++) {
+        expect(
+          tones[i].seen,
+          `${theme}: ${tones[i - 1].id} and ${tones[i].id} are both ${tones[i].seen}`,
+        ).not.toBe(tones[i - 1].seen);
+      }
+      // and Reads is no longer a black stripe in a light page
+      if (theme === 'light') {
+        const reads = tones.find((t) => t.id === 'reads')!.seen;
+        const [r, g, b] = reads.match(/\d+/g)!.map(Number);
+        expect((r + g + b) / 3, 'Reads follows the light theme').toBeGreaterThan(200);
+      }
+    }
+  });
   test.beforeEach(async ({ page }) => {
     await page.goto('/');
   });

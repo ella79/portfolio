@@ -61,18 +61,22 @@ section[id]{scroll-margin-top:calc(var(--header-h) + 12px - var(--section))}
 .center .eyebrow{justify-content:center}
 .center .intro{margin-inline:auto}
 
-/* ---------- colour bands: alternate sections sit on a tint, Reads on graphite like the LinkedIn banner ---------- */
+/* ---------- colour bands: every other section sits on a tint ----------
+   Reads used to be the exception: a graphite band that set its own near-black
+   palette and kept it in both themes, so a page in the light theme had one
+   almost-black stripe across it. It is an ordinary section now and follows
+   the theme like the rest.
+
+   The band moved from Reads to Contact rather than simply coming off, because
+   the graphite was doing two jobs. It marked Reads as its own thing, and it
+   also kept Reads from running into Projects, which is a band and sits right
+   above it. Tint Reads and the two merge into one long block; leave Reads
+   bare and it merges with Contact below instead. Handing the band to Contact
+   restores the alternation end to end - journey, skills, projects, reads,
+   contact - and no two touching sections share a tone in either theme. */
 section.band{background:var(--band);padding-bottom:var(--section)}
 section.band + section{padding-top:var(--section)}
-section.graphite{
-  color-scheme:dark;background:#15191E;padding-bottom:var(--section);
-  --bg:#15191E; --surface:#1E232A; --ink:#E8EAED; --soft:#A3ABB5; --faint:#8A929C;
-  --line:#2A3038; --line-strong:#3A424C; --pri:#86A6FF; --pri-hover:#A9C0FF; --pri-wash:#1F2A45; --on-pri:#121417; --link-hover:#DCE6FF;
-  --gold:#E0B25C; --gold-fill:#E0B25C; --gold-wash:#2E2718; --hl:#E0B25C;
-  color:var(--ink);
-}
-section.graphite + section{padding-top:var(--section)}
-:root[data-theme="dark"] section.graphite{background:#181B1F;--bg:#181B1F;--surface:#23282E}
+
 
 /* ---------- header ---------- */
 .bar{position:sticky;top:0;z-index:50;height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bar);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
