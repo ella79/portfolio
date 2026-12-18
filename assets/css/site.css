@@ -76,22 +76,26 @@ section.graphite + section{padding-top:var(--section)}
 
 /* ---------- header ---------- */
 .bar{position:sticky;top:0;z-index:50;height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bar);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
-/* The frost is painted by a child of the bar, not by the bar itself. An
-   element that is both position:sticky and the one carrying backdrop-filter
-   is dropped from the paint while the page scrolls: tap a tab and the whole
-   bar - pills, labels and all - is simply not drawn until the scroll stops,
-   which reads as the menu vanishing on every jump. Geometry says nothing is
-   wrong, the bar sits at top:0 at 56px throughout; it is only never painted.
-   Moving the filter onto a pseudo-element leaves the sticky box plain, and
-   the bar stays on screen for the whole of the scroll.
+/* The bar had backdrop-filter and no longer does, and that is the whole of
+   the fix for a menu that vanished on every jump.
 
-   The colour stays on the bar and only the blur moves. The bar then never
-   depends on the filtered layer to be seen at all: if that layer is ever
-   slow to arrive, what is late is the blur behind the tabs, not the tabs. */
-@supports (backdrop-filter:blur(8px)){
-  .bar::before{content:"";position:absolute;inset:0;z-index:-1;
-    -webkit-backdrop-filter:saturate(150%) blur(12px);backdrop-filter:saturate(150%) blur(12px)}
-}
+   A sticky element that carries a backdrop-filter can be dropped from the
+   paint for the duration of a scroll. Tap a tab and the bar - pills, labels
+   and all - is simply not drawn until the page comes to rest. Nothing is
+   wrong with it: measured frame by frame through the scroll it sits at
+   top:0 at its full height the entire time. It is only never painted.
+
+   Moving the filter to a pseudo-element fixed it on one machine and not on
+   another, which is the signal to stop: whether the bar is drawn was
+   depending on the graphics path underneath it. The bar is the one piece of
+   the page that has to be there at every moment, so it is not the place for
+   an effect that is only usually painted. It is dropped.
+
+   What is lost is small. The background is rgba(...,.85) and was already
+   doing nearly all the work; the blur behind it was barely legible at that
+   opacity. The footer still carries one, and it is fixed rather than
+   sticky, which is the better supported case - but if it is ever seen to
+   flicker, this is the reason and this is the fix. */
 .bar.scrolled{border-bottom-color:var(--line)}
 .bar-inner{height:var(--header-h);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:.8125rem}

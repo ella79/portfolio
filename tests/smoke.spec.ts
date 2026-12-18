@@ -1393,17 +1393,24 @@ test.describe('the phone bar carries its utilities behind More', () => {
     await expect(page.locator('#navExtra')).toBeHidden();
   });
 
-  /* The bar used to be the element carrying backdrop-filter, and a sticky
-     element that carries one is dropped from the paint for the whole of a
-     scroll: tapping a tab made the menu vanish until the page came to rest,
-     while its geometry said it was still at top:0. The filter belongs to a
-     child now, and this is the guard for that. */
-  test('the sticky bar is not itself the filtered layer', async ({ page }) => {
+  /* A sticky element that carries a backdrop-filter can be dropped from the
+     paint for the whole of a scroll: tapping a tab made the menu vanish until
+     the page came to rest, while its geometry said it was still at top:0 the
+     entire time. Putting the filter on a child was not enough - it held on one
+     machine and not on another. There is no filter anywhere in the bar now,
+     and that is what this holds to: the bar is painted by its background
+     alone, which does not depend on the graphics path underneath it. */
+  test('nothing in the sticky bar carries a backdrop filter', async ({ page }) => {
     await page.goto('/');
     const bar = page.locator('.bar');
     expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
-    expect(await bar.evaluate((e) => getComputedStyle(e).backdropFilter)).toBe('none');
-    expect(await bar.evaluate((e) => getComputedStyle(e, '::before').backdropFilter)).toContain('blur');
+    const filters = await bar.evaluate((e) => {
+      const of = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).backdropFilter;
+      return [of(e), of(e, '::before'), of(e, '::after'), ...[...e.querySelectorAll('*')].map((k) => of(k))];
+    });
+    expect(filters.filter((f) => f && f !== 'none')).toEqual([]);
+    // and it is still a visible bar, not a transparent one
+    expect(await bar.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
   });
 
   /* The footer is the one bar that is not pinned on a phone: two fixed strips
