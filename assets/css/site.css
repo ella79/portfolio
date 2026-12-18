@@ -83,10 +83,13 @@ section.graphite + section{padding-top:var(--section)}
    which reads as the menu vanishing on every jump. Geometry says nothing is
    wrong, the bar sits at top:0 at 56px throughout; it is only never painted.
    Moving the filter onto a pseudo-element leaves the sticky box plain, and
-   the bar stays on screen for the whole of the scroll. */
+   the bar stays on screen for the whole of the scroll.
+
+   The colour stays on the bar and only the blur moves. The bar then never
+   depends on the filtered layer to be seen at all: if that layer is ever
+   slow to arrive, what is late is the blur behind the tabs, not the tabs. */
 @supports (backdrop-filter:blur(8px)){
-  .bar{background:transparent}
-  .bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);
+  .bar::before{content:"";position:absolute;inset:0;z-index:-1;
     -webkit-backdrop-filter:saturate(150%) blur(12px);backdrop-filter:saturate(150%) blur(12px)}
 }
 .bar.scrolled{border-bottom-color:var(--line)}
