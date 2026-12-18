@@ -357,3 +357,24 @@
 
 /* when the dashboard is showing, its band runs straight into the footer instead of leaving a strip of page background */
 main:has(#runnerResults.is-ready){padding-bottom:0}
+
+/* The run history is twenty columns, and each one refused to go narrower than
+   the "#564" under it: a flex item will not shrink past its own content unless
+   it is told to. Twenty labels and their gaps came to 718px inside a card the
+   phone gave 353px, and because the card and the row above it are grid items,
+   which size to their content too, the whole page ended up 395px wider than
+   the screen and scrolled sideways. The chart is the only thing on the page
+   that did this; the slowest-tests card next to it was merely stretched along.
+   So: let the columns shrink, close the gaps, and keep one label in five -
+   twenty of them never fit, and an axis that cannot be read is worth less than
+   a chart whose bars are the right height. */
+@media (max-width:640px){
+  .trend{gap:4px;height:120px;padding-bottom:18px}
+  .trend-col{min-width:0;gap:0;position:relative}
+  /* A label is wider than the column it belongs to now, so it is lifted out of
+     the column's own flow and hung under the chart: in the row it would push
+     its neighbours apart again, and left in place it printed across the short
+     bars either side of it. One in five is far enough apart not to collide. */
+  .trend-l{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px}
+  .trend-col:nth-child(5n+1) .trend-l{display:block;font-size:.625rem}
+}

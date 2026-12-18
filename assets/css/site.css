@@ -76,7 +76,19 @@ section.graphite + section{padding-top:var(--section)}
 
 /* ---------- header ---------- */
 .bar{position:sticky;top:0;z-index:50;height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bar);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
-@supports (backdrop-filter:blur(8px)){.bar{backdrop-filter:saturate(150%) blur(12px)}}
+/* The frost is painted by a child of the bar, not by the bar itself. An
+   element that is both position:sticky and the one carrying backdrop-filter
+   is dropped from the paint while the page scrolls: tap a tab and the whole
+   bar - pills, labels and all - is simply not drawn until the scroll stops,
+   which reads as the menu vanishing on every jump. Geometry says nothing is
+   wrong, the bar sits at top:0 at 56px throughout; it is only never painted.
+   Moving the filter onto a pseudo-element leaves the sticky box plain, and
+   the bar stays on screen for the whole of the scroll. */
+@supports (backdrop-filter:blur(8px)){
+  .bar{background:transparent}
+  .bar::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bar);
+    -webkit-backdrop-filter:saturate(150%) blur(12px);backdrop-filter:saturate(150%) blur(12px)}
+}
 .bar.scrolled{border-bottom-color:var(--line)}
 .bar-inner{height:var(--header-h);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:.8125rem}
@@ -93,6 +105,9 @@ section.graphite + section{padding-top:var(--section)}
 .nav-extra{display:contents}
 .nav-more{display:none}
 .tools{display:flex;gap:8px;align-items:center}
+/* only ever shown once the theme switch has moved into the phone's More panel,
+   where the row it joins is a list of labels rather than a strip of icons */
+.tooltxt{display:none}
 .icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:border-color .2s var(--ease)}
 .icon-btn:hover{border-color:var(--ink)}
 .icon-btn svg{width:18px;height:18px}
@@ -484,6 +499,42 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   .nav-more.is-open{color:var(--ink);background:var(--bg)}
   .cvtxt{display:none}
   .icon-btn{width:36px;height:36px}
+
+  /* ---------- one row, once the script has moved the utilities ----------
+     The logo, the theme switch and the CV button took a line of their own
+     above the tabs: 92px out of a 660px screen, 14% of it, on a bar whose
+     menu is the thing you came to it for. The logo goes first and is not
+     moved anywhere, because it only ever led home and Home is the first
+     tab: keeping it would be offering the same destination twice at the
+     cost of the width the other five need. The theme switch and the CV
+     button move into the panel behind "More", under the two sections that
+     already live there, and they go in as labelled rows rather than bare
+     icons, which is what a panel reads as. What is left in the bar is one
+     row of six tabs at 56px, 8% of the screen.
+
+     None of it happens until the script has moved them. With no JavaScript
+     the bar keeps both of its lines and everything stays reachable where it
+     already is, which is why this hangs off a class the script sets rather
+     than off the width alone. */
+  .nav-compact{--header-h:56px}
+  .nav-compact .bar-inner{grid-template-rows:none;grid-template-columns:minmax(0,1fr);column-gap:0}
+  .nav-compact .mark{display:none}
+  .nav-compact .nav{grid-row:1;grid-column:1}
+
+  /* grid-area:auto undoes the place the bar gave this div one rule above. It
+     is the same element, moved: left carrying grid-column:3 it asked the
+     panel for a third column, and the panel grew two implicit ones to give
+     it, which put Reads and Contact side by side in front of it. */
+  .nav-extra .tools{grid-area:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
+       margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+  .nav-extra .tools .icon-btn,
+  .nav-extra .tools .cv-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;
+       width:auto;height:auto;min-height:42px;padding:0 12px;border-radius:8px;
+       font:500 .9375rem/1 var(--body);letter-spacing:0}
+  .nav-extra .tools .icon-btn svg,
+  .nav-extra .tools .cv-btn svg{flex:none;width:18px;height:18px}
+  .nav-extra .tools .tooltxt,
+  .nav-extra .tools .cvtxt{display:inline}
   .proj-small,.row2{grid-template-columns:minmax(0,1fr)}
   .facts div{grid-template-columns:minmax(0,1fr);gap:2px}
   .channel{grid-template-columns:minmax(0,1fr) auto}

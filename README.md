@@ -12,9 +12,14 @@ dependencies. The only third party request the page makes is to Google Fonts.
 .
 |-- index.html                   # the landing page
 |-- qa-suite.html                # the QA suite runner, reading the published Allure report
+|-- tools.html                   # the tooling behind the suites, named and explained
+|-- privacy.html                 # privacy policy
+|-- terms.html                   # terms of use
 |-- 404.html                     # what GitHub Pages serves for an unknown path
 |-- assets/
 |   |-- css/site.css             # the design system every page is built on
+|   |-- css/qa-runner.css        # the runner page and its dashboard
+|   |-- css/legal.css            # the two legal pages
 |   |-- js/theme.js              # light or dark, remembered, applied before the first paint
 |   |-- js/home.js               # the landing page's own behaviour
 |   |-- js/qa-suite.js           # reads the Allure report and replays the run it recorded

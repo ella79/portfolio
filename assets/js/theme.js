@@ -40,16 +40,21 @@
       sync();
     }
 
-    /* The two sections that do not fit the phone's row of tabs. Nothing is
-       folded away until this runs: the markup leaves both links in the bar,
-       where a phone stacks them onto a second line, and hides the button
-       instead. Only once the script is here does the nav become foldable and
-       the button appear, so a visitor without JavaScript still reaches Reads
-       and Contact. On a wide screen the stylesheet hands the links back to
-       the row and hides the button, whatever we do here. */
+    /* What a phone's bar cannot hold on one row: the two sections past the
+       five that fit, and the theme switch and the CV button, which used to
+       take a whole line above the tabs. All four end up in a panel behind
+       "More". Nothing is folded away until this runs: the markup leaves the
+       links in the bar, where a phone stacks them onto a second line, leaves
+       the utilities beside the logo, and hides the button instead. Only once
+       the script is here does the bar go compact, so a visitor without
+       JavaScript still reaches every one of them. On a wide screen the
+       stylesheet hands the links back to the row and hides the button,
+       whatever we do here. */
     var more = document.getElementById("navMore");
     var extra = document.getElementById("navExtra");
     var navEl = document.getElementById("nav");
+    var tools = document.querySelector(".bar .tools");
+    var barInner = document.querySelector(".bar-inner");
     if (more && extra && navEl) {
       var open = function (yes) {
         extra.hidden = !yes;
@@ -63,16 +68,35 @@
          rule happens to show. It is also what answers a phone turned on its
          side, where the bar goes from six tabs to all seven. */
       var narrow = window.matchMedia("(max-width: 640px)");
+      /* The theme switch and the CV button are moved into the panel rather
+         than copied into it: one of each in the document, so the button the
+         click handler above was wired to is the one under the thumb, and a
+         screen reader is not offered the CV twice. Moving them back on a wide
+         screen puts them where the markup already had them, last in the bar. */
+      var place = function (yes) {
+        if (!tools || !barInner) return;
+        var home = yes ? extra : barInner;
+        if (tools.parentNode !== home) home.appendChild(tools);
+      };
       var fold = function () {
-        navEl.classList.toggle("is-folded", narrow.matches);
-        more.hidden = !narrow.matches;
-        if (narrow.matches) { open(false); }
+        var yes = narrow.matches;
+        place(yes);
+        root.classList.toggle("nav-compact", yes);
+        navEl.classList.toggle("is-folded", yes);
+        more.hidden = !yes;
+        if (yes) { open(false); }
         else { extra.hidden = false; more.classList.remove("is-open"); more.removeAttribute("aria-expanded"); }
       };
       fold();
       narrow.addEventListener("change", fold);
       more.addEventListener("click", function (e) { e.stopPropagation(); open(extra.hidden); });
-      extra.addEventListener("click", function () { open(false); });
+      /* A tap inside the panel closes it, because the links and the CV all take
+         you somewhere. Switching the theme does not: it changes the page you
+         are already looking at, so the panel stays up and you can see it. */
+      extra.addEventListener("click", function (e) {
+        if (button && (e.target === button || button.contains(e.target))) return;
+        open(false);
+      });
       document.addEventListener("click", function (e) {
         if (!extra.hidden && e.target !== more && !extra.contains(e.target)) open(false);
       });
