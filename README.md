@@ -11,15 +11,12 @@ dependencies. The only third party request the page makes is to Google Fonts.
 ```
 .
 |-- index.html                   # the landing page
-|-- cv.html                      # the full CV, and the print source for an A4 PDF
 |-- qa-suite.html                # the QA suite runner, reading the published Allure report
 |-- 404.html                     # what GitHub Pages serves for an unknown path
 |-- assets/
 |   |-- css/site.css             # the design system every page is built on
-|   |-- css/cv.css               # what the CV page adds: its blocks, and the page on paper
 |   |-- js/theme.js              # light or dark, remembered, applied before the first paint
 |   |-- js/home.js               # the landing page's own behaviour
-|   |-- js/cv.js                 # the CV page's reveals and its certifications toggle
 |   |-- js/qa-suite.js           # reads the Allure report and replays the run it recorded
 |   |-- img/                     # photo, favicon, social icons
 |   \-- cv/                      # the two page PDF the CV button hands over
@@ -132,8 +129,11 @@ in their own blue or black; a replacement whose cut outs are drawn as white
 shapes rather than as real holes will fill in solid under a mask. If either file
 goes missing the plain word carries the link.
 
-**`assets/cv/Emanuela-Telescu-CV.pdf` is the source of truth for the CV.** When
-it changes, update `cv.html` too so the page and the PDF stay in step.
+**`assets/cv/Emanuela-Telescu-CV.pdf` is the CV.** The site once carried a
+second copy of it as an HTML page, `cv.html`, which nothing linked to and
+which was not in the sitemap: it was reachable only by typing its address,
+and every edit to the CV had to be made twice to keep the two in step. The
+page is gone; the PDF the CV button hands over is the only copy.
 
 ## Licence
 

@@ -1,5 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 
+/* On a phone Reads and Contact live behind the bar's More button; on a wide
+   screen they sit in the row itself. Open the panel only when the link the
+   test wants is not already on show, so one test reads both ways round. */
+const navClick = async (page: Page, hash: string) => {
+  const link = page.locator(`.nav a[href="${hash}"]`);
+  if (!(await link.isVisible())) await page.locator('#navMore').click();
+  await link.click();
+};
+
 const fillContactForm = async (page: Page) => {
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await page.fill('#name-f', 'Ana Popescu');
@@ -65,17 +74,17 @@ test.describe('home page', () => {
 
   test('in page navigation reaches every section', async ({ page }) => {
     for (const section of ['me', 'journey', 'skills', 'projects', 'reads', 'contact']) {
-      await page.locator(`.nav a[href="#${section}"]`).click();
+      await navClick(page, `#${section}`);
       await expect(page.locator(`#${section} h2`).first()).toBeInViewport();
     }
   });
 
   test('a nav click stops on its own section, never past it', async ({ page }) => {
     // start at the bottom, where the last section reaches for the end of the page
-    await page.locator('.nav a[href="#contact"]').click();
+    await navClick(page, '#contact');
 
     for (const id of ['projects', 'me', 'journey', 'skills', 'contact']) {
-      await page.locator(`.nav a[href="#${id}"]`).click();
+      await navClick(page, `#${id}`);
       await expect
         .poll(() =>
           page.evaluate((section) => {
@@ -92,9 +101,9 @@ test.describe('home page', () => {
   });
 
   test('Home brings the page back to the very top', async ({ page }) => {
-    await page.locator('.nav a[href="#me"]').click();
+    await navClick(page, '#me');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-    await page.locator('.nav a[href="#home"]').click();
+    await navClick(page, '#home');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
   });
 
@@ -359,36 +368,6 @@ test.describe('asset versions', () => {
       expect(other.css, path).toBe(home.css);
       expect(other.js, path).toBe(home.js);
     }
-  });
-});
-
-test.describe('CV page', () => {
-  test('loads and offers the PDF', async ({ page }) => {
-    await page.goto('/cv.html');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emanuela Telescu');
-    await expect(page.locator('a[href$="Emanuela-Telescu-CV.pdf"]').first()).toBeVisible();
-
-    const pdf = await page.request.get('/assets/cv/Emanuela-Telescu-CV.pdf');
-    expect(pdf.status()).toBe(200);
-  });
-
-  test('links back to sections that exist on the home page', async ({ page }) => {
-    await page.goto('/cv.html');
-    for (const href of await page.locator('a[href^="index.html#"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))) {
-      await page.goto('/' + href);
-      await expect(page, href).not.toHaveURL(/404\.html$/);
-    }
-  });
-
-  // The home page had this guard from the start; the CV page did not, which is
-  // exactly where SDET survived. The print head is hidden on screen but prints
-  // into the PDF, so this has to read the text content, not what is visible.
-  test('carries the LinkedIn title, never SDET', async ({ page }) => {
-    await page.goto('/cv.html');
-    await expect(page.locator('.print-role')).toHaveText(
-      'Senior QA Automation Engineer | AI-Augmented & Agentic Test Automation | Playwright | TypeScript | Claude Code',
-    );
-    await expect(page.locator('body')).not.toContainText('SDET');
   });
 });
 
@@ -1250,5 +1229,110 @@ test.describe('tools page', () => {
   test('the tools page returns to the portfolio', async ({ page }) => {
     await page.goto('/tools.html');
     await expect(page.locator('a[href="index.html#projects"]').first()).toBeVisible();
+  });
+});
+
+/* iPhone 13 in Safari, with the browser's own bars on screen: 390 wide and
+   about 660 tall. The bar used to put 460px of menu inside 348px of screen
+   here, with Reads and Contact past the right edge under a fade. */
+test.describe('the bar on a phone', () => {
+  test.use({ viewport: { width: 390, height: 660 } });
+
+  test('the menu fits the screen, with nothing past its right edge', async ({ page }) => {
+    await page.goto('/');
+    const fit = await page.evaluate(() => {
+      const nav = document.getElementById('nav')!;
+      return { hidden: nav.scrollWidth - nav.clientWidth, bar: document.getElementById('bar')!.offsetHeight };
+    });
+    expect(fit.hidden, 'the menu scrolls sideways').toBe(0);
+    expect(fit.bar, 'the bar eats more of the screen than it used to').toBeLessThanOrEqual(104);
+  });
+
+  test('the five first sections are on show, each big enough to tap', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['home', 'me', 'journey', 'skills', 'projects']) {
+      const tab = page.locator(`.nav > a[href="#${id}"]`);
+      await expect(tab, id).toBeVisible();
+      const box = (await tab.boundingBox())!;
+      expect(box.height, id).toBeGreaterThanOrEqual(38);
+    }
+    await expect(page.locator('#navMore')).toBeVisible();
+    await expect(page.locator('.nav a[href="#reads"]')).toBeHidden();
+  });
+
+  test('More opens Reads and Contact, and closes again', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#navMore').click();
+    await expect(page.locator('#navMore')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.nav a[href="#reads"]')).toBeVisible();
+    await expect(page.locator('.nav a[href="#contact"]')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.nav a[href="#reads"]')).toBeHidden();
+    await expect(page.locator('#navMore')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a section behind More is marked on the button that holds it', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#navMore').click();
+    await page.locator('.nav a[href="#reads"]').click();
+    await expect(page.locator('#navMore')).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.nav a[href="#reads"]'), 'the panel stays open over the page').toBeHidden();
+  });
+
+  test('every tab still reaches its own section', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['me', 'journey', 'skills', 'projects', 'reads', 'contact']) {
+      await navClick(page, `#${id}`);
+      await expect(page.locator(`#${id} h2`).first(), id).toBeInViewport();
+    }
+  });
+});
+
+test.describe('the bar without javascript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 660 } });
+
+  test('Reads and Contact are still in the bar, and More is not', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.nav a[href="#reads"]')).toBeVisible();
+    await expect(page.locator('.nav a[href="#contact"]')).toBeVisible();
+    await expect(page.locator('#navMore')).toBeHidden();
+  });
+});
+
+/* The envelope in the footer asked for #contact and landed in the middle of
+   #projects: the browser jumped while the page above was still short, and the
+   fonts and the radar then grew underneath it and carried the target away. */
+test.describe('an address that names a section', () => {
+  for (const size of [
+    { width: 390, height: 660 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`#contact lands on contact at ${size.width}x${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/index.html#contact', { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('#contact h2').first()).toBeInViewport();
+    });
+  }
+
+  test('the envelope in the footer of another page reaches contact', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 660 });
+    await page.goto('/terms.html');
+    await page.locator('.foot-links a[href="index.html#contact"]').click();
+    await page.waitForLoadState('load');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#contact h2').first()).toBeInViewport();
+  });
+});
+
+test.describe('the CV', () => {
+  test('is the PDF, and the page that duplicated it is gone', async ({ page }) => {
+    const pdf = await page.request.get('/assets/cv/Emanuela-Telescu-CV.pdf');
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toContain('pdf');
+
+    const gone = await page.request.get('/cv.html');
+    expect(gone.status()).toBe(404);
   });
 });

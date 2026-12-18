@@ -18,6 +18,33 @@ if ("scrollRestoration" in history){
   history.scrollRestoration = "manual";
   if (!location.hash) addEventListener("load", () => window.scrollTo(0, 0));
 }
+
+/* An address that names a section has to land on that section and stay there.
+   The browser jumps the moment it parses the anchor, while the page above it
+   is still short: the web fonts have not swapped in, the radar has not drawn
+   and the carousel has not laid out. All of that then grows above the target
+   and carries it down the page, but the scroll position does not follow, so
+   the visitor is left a screen and a half short - the envelope in the footer
+   asked for #contact and arrived in the middle of #projects. The jump is made
+   again once the page has settled, and once more when the fonts report in.
+   A visitor who has already started scrolling owns the page from then on, so
+   the first touch of their own cancels it. */
+if (location.hash){
+  let moved = false;
+  ["wheel","touchstart","keydown","pointerdown"].forEach(t =>
+    addEventListener(t, () => { moved = true; }, {passive:true, once:true}));
+  const settle = () => {
+    if (moved) return;
+    let target = null;
+    try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
+    catch (e) { target = document.getElementById(location.hash.slice(1)); }
+    /* "instant" and not "auto": html carries scroll-behavior:smooth, and auto
+       defers to it, which would animate a correction nobody asked to watch. */
+    if (target) target.scrollIntoView({block: "start", behavior: "instant"});
+  };
+  addEventListener("load", () => requestAnimationFrame(settle));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(settle));
+}
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- home: name and headline ---------- */
@@ -390,12 +417,19 @@ const bar = document.getElementById("bar");
 const nav = document.getElementById("nav");
 const links = [...nav.querySelectorAll("a")];
 const sections = links.map(a => document.querySelector(a.hash));
+/* On a phone the last two links sit behind this button, so it is what has to
+   show that one of them is the section being read. */
+const navMore = document.getElementById("navMore");
+const foldedAway = new Set([...document.querySelectorAll("#navExtra a")].map(a => a.hash.slice(1)));
 let lastActive = "";
 function setActive(id){
   if (id === lastActive) return; lastActive = id;
   links.forEach(a => a.setAttribute("aria-current", a.hash === "#" + id ? "true" : "false"));
+  if (navMore) navMore.setAttribute("aria-current", foldedAway.has(id) ? "true" : "false");
   const cur = links.find(a => a.hash === "#" + id);
-  /* scroll only the nav strip sideways; scrollIntoView here would cancel the page's smooth scroll */
+  /* The row of tabs fits the screen now, so there is nothing to scroll
+     sideways; this only still answers a window too narrow for the widest
+     label, where the bar falls back to its old overflow. */
   if (cur && nav.scrollWidth > nav.clientWidth){
     nav.scrollTo({left: cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth"});
   }

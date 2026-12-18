@@ -86,6 +86,12 @@ section.graphite + section{padding-top:var(--section)}
 .nav a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:.9375rem;font-weight:500;transition:background-color .2s var(--ease),color .2s var(--ease)}
 .nav a:hover{color:var(--ink);background:var(--bg)}
 .nav a[aria-current="true"]{color:var(--pri);background:var(--pri-wash)}
+/* Reads and Contact live in a span so a phone can fold them behind "More".
+   On a wide screen the span is not a box at all: display:contents hands its
+   two links straight to the nav's flex row, so the bar reads exactly as it
+   always has, in the order the markup already has them. */
+.nav-extra{display:contents}
+.nav-more{display:none}
 .tools{display:flex;gap:8px;align-items:center}
 .icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:border-color .2s var(--ease)}
 .icon-btn:hover{border-color:var(--ink)}
@@ -434,12 +440,48 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   .pre.l,.pre.r{transform:translateY(22px)}
 }
 @media (max-width:640px){
-  :root{--header-h:104px}
-  .bar-inner{grid-template-rows:54px 46px;row-gap:0;column-gap:8px;align-items:center}
+  /* ---------- the bar on a phone ----------
+     It used to be a strip that scrolled sideways: 460px of menu inside 348px
+     of screen, with Reads and Contact past the right edge under a fade. A
+     visitor has to work out that the strip scrolls at all before they can
+     even see those two, and a tall sideways scroller steals the vertical
+     swipe while they try. The strip is now a row of fixed tabs that fits:
+     five destinations share the width, and the two that do not fit sit
+     behind a "More" button, open to a tap and announced to a screen reader.
+     Nothing is past an edge, so nothing has to be discovered. */
+  :root{--header-h:92px}
+  .bar-inner{grid-template-rows:46px auto;row-gap:0;column-gap:8px;align-items:center}
   .mark{grid-row:1;grid-column:1}
   .tools{grid-row:1;grid-column:3}
-  .nav{grid-row:2;grid-column:1/-1;justify-self:stretch;align-self:start;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  .nav a{padding:0 11px;font-size:.875rem;min-height:34px}
+  .nav{grid-row:2;grid-column:1/-1;justify-self:stretch;align-self:center;position:relative;
+       display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;
+       overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .nav > a,.nav-more{display:flex;align-items:center;justify-content:center;
+       min-height:38px;padding:0 2px;border-radius:7px;white-space:nowrap;
+       font:500 .75rem/1 var(--body);letter-spacing:-.01em;color:var(--soft);text-decoration:none}
+  /* Before the script arrives the two extra links keep their place in the bar
+     and take a line of their own, so the menu is whole without JavaScript. */
+  .nav-extra{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+  .nav-extra a{display:flex;align-items:center;justify-content:center;min-height:38px;
+       padding:0 2px;border-radius:7px;white-space:nowrap;
+       font:500 .75rem/1 var(--body);letter-spacing:-.01em;color:var(--soft);text-decoration:none}
+  .nav-extra a[aria-current="true"]{color:var(--pri);background:var(--pri-wash)}
+
+  /* Once the script marks the nav foldable, the row holds six tabs and the
+     span becomes a panel hanging off the button. */
+  .nav.is-folded{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .nav.is-folded .nav-extra{position:absolute;top:calc(100% + 7px);right:0;z-index:60;
+       grid-template-columns:minmax(0,1fr);min-width:150px;padding:6px;
+       background:var(--surface);border:1px solid var(--line);border-radius:12px;
+       box-shadow:0 14px 30px rgba(0,0,0,.16)}
+  .nav.is-folded .nav-extra[hidden]{display:none}
+  .nav.is-folded .nav-extra a{justify-content:flex-start;min-height:42px;padding:0 12px;
+       border-radius:8px;font-size:.9375rem}
+  .nav-more{appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer}
+  .nav-more[hidden]{display:none}
+  /* the button wears the current pill while the section showing is one of its own */
+  .nav-more[aria-current="true"]{color:var(--pri);background:var(--pri-wash)}
+  .nav-more.is-open{color:var(--ink);background:var(--bg)}
   .cvtxt{display:none}
   .icon-btn{width:36px;height:36px}
   .proj-small,.row2{grid-template-columns:minmax(0,1fr)}
