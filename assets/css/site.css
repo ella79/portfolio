@@ -79,7 +79,24 @@ section.band + section{padding-top:var(--section)}
 
 
 /* ---------- header ---------- */
-.bar{position:sticky;top:0;z-index:50;height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bar);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
+.bar{position:sticky;top:0;z-index:50;height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bg);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
+/* --bg and not --bar, so the bar is opaque.
+
+   --bar is rgba(...,.86), and it was written for a bar that carried a
+   backdrop-filter: the sixth of the page that came through was smeared by a
+   12px blur into a wash, which is the frosted look it was after. The filter
+   is gone - it was why the bar went unpainted during a scroll - and without
+   it that same sixth comes through sharp. Scrolled onto the articles, their
+   headlines were plainly readable straight across the bar, behind the tabs.
+   Translucency with nothing to soften it is not a lighter bar, it is a
+   dirty one.
+
+   --bg is the same colour at full opacity, so the bar reads exactly as it
+   was meant to and nothing shows through it. What separates it from the
+   page is what always did: the border that appears along its bottom once
+   the page is scrolled. The footer keeps --bar and its filter: it is fixed
+   rather than sticky, which is the better supported case, and it has never
+   been seen to flicker. */
 /* The bar had backdrop-filter and no longer does, and that is the whole of
    the fix for a menu that vanished on every jump.
 
@@ -360,7 +377,15 @@ section.band + section{padding-top:var(--section)}
 @keyframes popC{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}}
 .radar.dots .rl.sel .dot{box-shadow:0 0 0 4px var(--ink)}
 .radar-wrap.dots .sk-list{display:flex;flex-wrap:wrap;gap:6px}
-.sk-list button{font:500 .8125rem/1.2 var(--body);min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .2s var(--ease)}
+/* text-align:left, because a button centres its text by default and one of
+   these is long enough for that to show. Most chips are a word or two and
+   shrink to fit, so where the text sits inside them is not a question. The
+   Android one - "Mobile: Android (Android Studio Emulator, Crashlytics Beta,
+   HockeyApp, Fabric)" - is wider than the row, so it takes a row of its own,
+   wraps onto two lines, and those two lines were being centred in it while
+   its colour dot stayed at the far left. It read as a heading dropped into
+   a list of labels. They all start at the left now, next to their dot. */
+.sk-list button{font:500 .8125rem/1.2 var(--body);min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px;text-align:left;cursor:pointer;transition:border-color .2s var(--ease)}
 .sk-list button .d{width:8px;height:8px;border-radius:2px;background:var(--c)}
 @media (hover:hover) and (pointer:fine){
   .sk-list button:hover{border-color:var(--ink)}
