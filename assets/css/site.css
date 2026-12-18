@@ -76,7 +76,26 @@ section.graphite + section{padding-top:var(--section)}
 
 /* ---------- header ---------- */
 .bar{position:sticky;top:0;z-index:50;height:calc(var(--header-h) + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);background:var(--bar);border-bottom:1px solid transparent;transition:border-color .3s var(--ease),background-color .3s var(--ease)}
-@supports (backdrop-filter:blur(8px)){.bar{backdrop-filter:saturate(150%) blur(12px)}}
+/* The bar had backdrop-filter and no longer does, and that is the whole of
+   the fix for a menu that vanished on every jump.
+
+   A sticky element that carries a backdrop-filter can be dropped from the
+   paint for the duration of a scroll. Tap a tab and the bar - pills, labels
+   and all - is simply not drawn until the page comes to rest. Nothing is
+   wrong with it: measured frame by frame through the scroll it sits at
+   top:0 at its full height the entire time. It is only never painted.
+
+   Moving the filter to a pseudo-element fixed it on one machine and not on
+   another, which is the signal to stop: whether the bar is drawn was
+   depending on the graphics path underneath it. The bar is the one piece of
+   the page that has to be there at every moment, so it is not the place for
+   an effect that is only usually painted. It is dropped.
+
+   What is lost is small. The background is rgba(...,.85) and was already
+   doing nearly all the work; the blur behind it was barely legible at that
+   opacity. The footer still carries one, and it is fixed rather than
+   sticky, which is the better supported case - but if it is ever seen to
+   flicker, this is the reason and this is the fix. */
 .bar.scrolled{border-bottom-color:var(--line)}
 .bar-inner{height:var(--header-h);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .mark{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:.8125rem}
@@ -86,7 +105,16 @@ section.graphite + section{padding-top:var(--section)}
 .nav a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:.9375rem;font-weight:500;transition:background-color .2s var(--ease),color .2s var(--ease)}
 .nav a:hover{color:var(--ink);background:var(--bg)}
 .nav a[aria-current="true"]{color:var(--pri);background:var(--pri-wash)}
+/* Reads and Contact live in a span so a phone can fold them behind "More".
+   On a wide screen the span is not a box at all: display:contents hands its
+   two links straight to the nav's flex row, so the bar reads exactly as it
+   always has, in the order the markup already has them. */
+.nav-extra{display:contents}
+.nav-more{display:none}
 .tools{display:flex;gap:8px;align-items:center}
+/* only ever shown once the theme switch has moved into the phone's More panel,
+   where the row it joins is a list of labels rather than a strip of icons */
+.tooltxt{display:none}
 .icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:border-color .2s var(--ease)}
 .icon-btn:hover{border-color:var(--ink)}
 .icon-btn svg{width:18px;height:18px}
@@ -434,14 +462,86 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
   .pre.l,.pre.r{transform:translateY(22px)}
 }
 @media (max-width:640px){
-  :root{--header-h:104px}
-  .bar-inner{grid-template-rows:54px 46px;row-gap:0;column-gap:8px;align-items:center}
+  /* ---------- the bar on a phone ----------
+     It used to be a strip that scrolled sideways: 460px of menu inside 348px
+     of screen, with Reads and Contact past the right edge under a fade. A
+     visitor has to work out that the strip scrolls at all before they can
+     even see those two, and a tall sideways scroller steals the vertical
+     swipe while they try. The strip is now a row of fixed tabs that fits:
+     five destinations share the width, and the two that do not fit sit
+     behind a "More" button, open to a tap and announced to a screen reader.
+     Nothing is past an edge, so nothing has to be discovered. */
+  :root{--header-h:92px}
+  .bar-inner{grid-template-rows:46px auto;row-gap:0;column-gap:8px;align-items:center}
   .mark{grid-row:1;grid-column:1}
   .tools{grid-row:1;grid-column:3}
-  .nav{grid-row:2;grid-column:1/-1;justify-self:stretch;align-self:start;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
-  .nav a{padding:0 11px;font-size:.875rem;min-height:34px}
+  .nav{grid-row:2;grid-column:1/-1;justify-self:stretch;align-self:center;position:relative;
+       display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:3px;
+       overflow:visible;-webkit-mask-image:none;mask-image:none}
+  .nav > a,.nav-more{display:flex;align-items:center;justify-content:center;
+       min-height:38px;padding:0 2px;border-radius:7px;white-space:nowrap;
+       font:500 .75rem/1 var(--body);letter-spacing:-.01em;color:var(--soft);text-decoration:none}
+  /* Before the script arrives the two extra links keep their place in the bar
+     and take a line of their own, so the menu is whole without JavaScript. */
+  .nav-extra{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}
+  .nav-extra a{display:flex;align-items:center;justify-content:center;min-height:38px;
+       padding:0 2px;border-radius:7px;white-space:nowrap;
+       font:500 .75rem/1 var(--body);letter-spacing:-.01em;color:var(--soft);text-decoration:none}
+  .nav-extra a[aria-current="true"]{color:var(--pri);background:var(--pri-wash)}
+
+  /* Once the script marks the nav foldable, the row holds six tabs and the
+     span becomes a panel hanging off the button. */
+  .nav.is-folded{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .nav.is-folded .nav-extra{position:absolute;top:calc(100% + 7px);right:0;z-index:60;
+       grid-template-columns:minmax(0,1fr);min-width:150px;padding:6px;
+       background:var(--surface);border:1px solid var(--line);border-radius:12px;
+       box-shadow:0 14px 30px rgba(0,0,0,.16)}
+  .nav.is-folded .nav-extra[hidden]{display:none}
+  .nav.is-folded .nav-extra a{justify-content:flex-start;min-height:42px;padding:0 12px;
+       border-radius:8px;font-size:.9375rem}
+  .nav-more{appearance:none;-webkit-appearance:none;border:0;background:none;cursor:pointer}
+  .nav-more[hidden]{display:none}
+  /* the button wears the current pill while the section showing is one of its own */
+  .nav-more[aria-current="true"]{color:var(--pri);background:var(--pri-wash)}
+  .nav-more.is-open{color:var(--ink);background:var(--bg)}
   .cvtxt{display:none}
   .icon-btn{width:36px;height:36px}
+
+  /* ---------- one row, once the script has moved the utilities ----------
+     The logo, the theme switch and the CV button took a line of their own
+     above the tabs: 92px out of a 660px screen, 14% of it, on a bar whose
+     menu is the thing you came to it for. The logo goes first and is not
+     moved anywhere, because it only ever led home and Home is the first
+     tab: keeping it would be offering the same destination twice at the
+     cost of the width the other five need. The theme switch and the CV
+     button move into the panel behind "More", under the two sections that
+     already live there, and they go in as labelled rows rather than bare
+     icons, which is what a panel reads as. What is left in the bar is one
+     row of six tabs at 56px, 8% of the screen.
+
+     None of it happens until the script has moved them. With no JavaScript
+     the bar keeps both of its lines and everything stays reachable where it
+     already is, which is why this hangs off a class the script sets rather
+     than off the width alone. */
+  .nav-compact{--header-h:56px}
+  .nav-compact .bar-inner{grid-template-rows:none;grid-template-columns:minmax(0,1fr);column-gap:0}
+  .nav-compact .mark{display:none}
+  .nav-compact .nav{grid-row:1;grid-column:1}
+
+  /* grid-area:auto undoes the place the bar gave this div one rule above. It
+     is the same element, moved: left carrying grid-column:3 it asked the
+     panel for a third column, and the panel grew two implicit ones to give
+     it, which put Reads and Contact side by side in front of it. */
+  .nav-extra .tools{grid-area:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;
+       margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+  .nav-extra .tools .icon-btn,
+  .nav-extra .tools .cv-btn{display:flex;align-items:center;justify-content:flex-start;gap:10px;
+       width:auto;height:auto;min-height:42px;padding:0 12px;border-radius:8px;
+       font:500 .9375rem/1 var(--body);letter-spacing:0}
+  .nav-extra .tools .icon-btn svg,
+  .nav-extra .tools .cv-btn svg{flex:none;width:18px;height:18px}
+  .nav-extra .tools .tooltxt,
+  .nav-extra .tools .cvtxt{display:inline}
   .proj-small,.row2{grid-template-columns:minmax(0,1fr)}
   .facts div{grid-template-columns:minmax(0,1fr);gap:2px}
   .channel{grid-template-columns:minmax(0,1fr) auto}

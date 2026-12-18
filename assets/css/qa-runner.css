@@ -353,7 +353,39 @@
 @media (max-width:640px){
   .slow li{grid-template-columns:minmax(0,1fr) auto}
   .slow-bar{display:none}
+
+  /* The embedded report stops here. It is a desktop application with no
+     viewport meta, so it lays itself out at 980px, and its side nav alone is
+     184px: of the ~350px this frame has, the nav takes half and the cards
+     meant to sit beside it have nowhere to go. It also keeps its own theme,
+     per its own origin, so what a dark page got was a tall white rectangle
+     set into it. The bar above stays, and its button opens the report in a
+     tab, where the phone scales all 980px of it as one piece. The page ends
+     on that button and the footer follows it. */
+  .allure-frame{display:none}
+  .allure-embed .embed-bar{border-bottom:0}
 }
 
 /* when the dashboard is showing, its band runs straight into the footer instead of leaving a strip of page background */
 main:has(#runnerResults.is-ready){padding-bottom:0}
+
+/* The run history is twenty columns, and each one refused to go narrower than
+   the "#564" under it: a flex item will not shrink past its own content unless
+   it is told to. Twenty labels and their gaps came to 718px inside a card the
+   phone gave 353px, and because the card and the row above it are grid items,
+   which size to their content too, the whole page ended up 395px wider than
+   the screen and scrolled sideways. The chart is the only thing on the page
+   that did this; the slowest-tests card next to it was merely stretched along.
+   So: let the columns shrink, close the gaps, and keep one label in five -
+   twenty of them never fit, and an axis that cannot be read is worth less than
+   a chart whose bars are the right height. */
+@media (max-width:640px){
+  .trend{gap:4px;height:120px;padding-bottom:18px}
+  .trend-col{min-width:0;gap:0;position:relative}
+  /* A label is wider than the column it belongs to now, so it is lifted out of
+     the column's own flow and hung under the chart: in the row it would push
+     its neighbours apart again, and left in place it printed across the short
+     bars either side of it. One in five is far enough apart not to collide. */
+  .trend-l{display:none;position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:5px}
+  .trend-col:nth-child(5n+1) .trend-l{display:block;font-size:.625rem}
+}

@@ -1,5 +1,26 @@
 import { test, expect, type Page } from '@playwright/test';
 
+/* On a phone Reads and Contact live behind the bar's More button; on a wide
+   screen they sit in the row itself. Open the panel only when the link the
+   test wants is not already on show, so one test reads both ways round. */
+/* On a phone the theme switch and the CV button live behind the bar's More
+   button, next to Reads and Contact; on a wide screen they are in the bar
+   itself. Open the panel only when what the test wants is not already on
+   show, so one test reads both ways round. */
+const barTool = async (page: Page, locator: string) => {
+  const el = page.locator(locator);
+  if (!(await el.isVisible())) await page.locator('#navMore').click();
+  return el;
+};
+
+const onAPhone = (page: Page) => (page.viewportSize()?.width ?? 0) <= 640;
+
+const navClick = async (page: Page, hash: string) => {
+  const link = page.locator(`.nav a[href="${hash}"]`);
+  if (!(await link.isVisible())) await page.locator('#navMore').click();
+  await link.click();
+};
+
 const fillContactForm = async (page: Page) => {
   await page.locator('#contact').scrollIntoViewIfNeeded();
   await page.fill('#name-f', 'Ana Popescu');
@@ -29,7 +50,10 @@ test.describe('home page', () => {
     await expect(page.locator('#name')).toHaveText('Emanuela Telescu');
     await expect(page.locator('#headline')).toContainText('Senior QA Automation Engineer');
     await expect(page.locator('.avatar img').first()).toBeVisible();
-    await expect(page.locator('.bar .mark')).toBeVisible();
+    /* The logo is in the bar on a wide screen. A phone drops it: it only ever
+       led home, Home is the first tab, and the width it took is width the
+       five tabs need. */
+    await expect(page.locator('.bar .mark')).toBeVisible({ visible: !onAPhone(page) });
     expect(errors).toEqual([]);
   });
 
@@ -65,17 +89,17 @@ test.describe('home page', () => {
 
   test('in page navigation reaches every section', async ({ page }) => {
     for (const section of ['me', 'journey', 'skills', 'projects', 'reads', 'contact']) {
-      await page.locator(`.nav a[href="#${section}"]`).click();
+      await navClick(page, `#${section}`);
       await expect(page.locator(`#${section} h2`).first()).toBeInViewport();
     }
   });
 
   test('a nav click stops on its own section, never past it', async ({ page }) => {
     // start at the bottom, where the last section reaches for the end of the page
-    await page.locator('.nav a[href="#contact"]').click();
+    await navClick(page, '#contact');
 
     for (const id of ['projects', 'me', 'journey', 'skills', 'contact']) {
-      await page.locator(`.nav a[href="#${id}"]`).click();
+      await navClick(page, `#${id}`);
       await expect
         .poll(() =>
           page.evaluate((section) => {
@@ -92,9 +116,9 @@ test.describe('home page', () => {
   });
 
   test('Home brings the page back to the very top', async ({ page }) => {
-    await page.locator('.nav a[href="#me"]').click();
+    await navClick(page, '#me');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
-    await page.locator('.nav a[href="#home"]').click();
+    await navClick(page, '#home');
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
   });
 
@@ -323,7 +347,7 @@ test.describe('home page', () => {
   test('the theme switch flips the theme and remembers it', async ({ page }) => {
     const theme = () => page.evaluate(() => document.documentElement.dataset.theme);
     const before = await theme();
-    await page.locator('#theme').click();
+    await (await barTool(page, '#theme')).click();
     const after = await theme();
     expect(after).not.toBe(before);
 
@@ -362,42 +386,15 @@ test.describe('asset versions', () => {
   });
 });
 
-test.describe('CV page', () => {
-  test('loads and offers the PDF', async ({ page }) => {
-    await page.goto('/cv.html');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Emanuela Telescu');
-    await expect(page.locator('a[href$="Emanuela-Telescu-CV.pdf"]').first()).toBeVisible();
-
-    const pdf = await page.request.get('/assets/cv/Emanuela-Telescu-CV.pdf');
-    expect(pdf.status()).toBe(200);
-  });
-
-  test('links back to sections that exist on the home page', async ({ page }) => {
-    await page.goto('/cv.html');
-    for (const href of await page.locator('a[href^="index.html#"]').evaluateAll((links) => links.map((a) => a.getAttribute('href')!))) {
-      await page.goto('/' + href);
-      await expect(page, href).not.toHaveURL(/404\.html$/);
-    }
-  });
-
-  // The home page had this guard from the start; the CV page did not, which is
-  // exactly where SDET survived. The print head is hidden on screen but prints
-  // into the PDF, so this has to read the text content, not what is visible.
-  test('carries the LinkedIn title, never SDET', async ({ page }) => {
-    await page.goto('/cv.html');
-    await expect(page.locator('.print-role')).toHaveText(
-      'Senior QA Automation Engineer | AI-Augmented & Agentic Test Automation | Playwright | TypeScript | Claude Code',
-    );
-    await expect(page.locator('body')).not.toContainText('SDET');
-  });
-});
-
 test.describe('legal pages', () => {
   for (const [path, title] of [['/privacy.html', 'Privacy Policy'], ['/terms.html', 'Terms of Use']]) {
     test(`${title} carries the site header and footer`, async ({ page }) => {
       await page.goto(path);
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
-      await expect(page.locator('.bar .nav a')).toHaveCount(7);
+      /* The seven section links. Counted by their address rather than by being
+         every anchor in the bar, because on a phone the CV button is an anchor
+         in there too, moved in behind More. */
+      await expect(page.locator('.bar .nav a[href*="#"]')).toHaveCount(7);
       await expect(page.locator('.foot [aria-current="page"]')).toHaveText(title);
     });
   }
@@ -850,10 +847,14 @@ test.describe('qa suite runner', () => {
     // no Chromium, and no visual case that never ran on WebKit
     await expect(page.locator('#consoleLog')).not.toContainText('VR-01');
 
-    // the report follows the selection rather than opening at the top of a run
-    // the reader did not ask to see
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-webkit`);
+    /* The report follows the selection rather than opening at the top of a run
+       the reader did not ask to see. The link carries that on every screen;
+       the frame only exists to carry it where the report is embedded at all,
+       which a phone is not. */
     await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#suites/uid-webkit`);
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-webkit`);
+    }
 
     // A chip is inert while a replay is on, so the run has to be over before
     // the next one is pressed. The label says so: waiting on it is the only
@@ -871,14 +872,20 @@ test.describe('qa suite runner', () => {
     await page.getByRole('button', { name: /run Visual Regression/i }).click();
     await expect(page.locator('#consoleLog')).toContainText('VR-01: site header');
     await expect(page.locator('#consoleLog')).not.toContainText('TC-17');
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-visual`);
+    await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#suites/uid-visual`);
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#suites/uid-visual`);
+    }
 
     // pressing it again gives the whole run back, once this replay has ended
     await expect(runner).toBeEnabled();
     await chromium.click();
     await expect(chromium).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByRole('button', { name: /run the qa suites/i })).toBeEnabled();
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#`);
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    }
   };
 
   // A case that runs on two browsers is two results and one case. Showing only
@@ -1174,7 +1181,11 @@ test.describe('qa suite runner', () => {
 
     await expect(page.locator('#runnerResults')).toBeVisible();
     await expect(page.locator('#resultCards .result-card')).toHaveCount(2);
-    await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    await expect(page.locator('#reportLink')).toHaveAttribute('href', `${REPORT}/#`);
+    // embedded where there is room for it; on a phone the link above is the way
+    if (!onAPhone(page)) {
+      await expect(page.locator('#allureFrame')).toHaveAttribute('src', `${REPORT}/#`);
+    }
     await expect(page.getByRole('button', { name: /run again/i })).toBeEnabled();
   });
 
@@ -1232,6 +1243,77 @@ test.describe('qa suite runner', () => {
     await expect(page.locator('#consoleLog')).toContainText(REPORT);
     await expect(page.getByRole('button', { name: /open the report/i })).toBeEnabled();
   });
+
+  /* Twenty runs in the history chart used to make the whole page 395px wider
+     than an iPhone. Each column refused to go narrower than the "#564" printed
+     under it, and the card and the grid row above it size to their content, so
+     the overflow climbed all the way to <html> and the page scrolled sideways.
+     The published report carries twenty runs; the fixture above carries two,
+     which is why nothing here ever saw it. What is asserted is the page's own
+     width rather than the chart's, because that is the thing a visitor feels. */
+  /* The report is a desktop application with no viewport meta: it lays itself
+     out at 980px and its side nav alone is 184px, so in the ~350px a phone
+     gives this frame the nav takes half and nothing else fits. It also keeps
+     its own theme, so a dark page got a tall white rectangle set into it. On
+     a phone the page ends on the button that opens it in a tab, and the frame
+     is not merely hidden - it is never fetched. */
+  test('the embedded report is not shown, nor fetched, on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 700 });
+    let fetched = false;
+    await page.route(`${REPORT}/`, (route) => {
+      fetched = true;
+      return route.fulfill({ contentType: 'text/html', body: '<h1>Allure report</h1>' });
+    });
+    await page.reload();
+
+    await page.getByRole('button', { name: /run the qa suites/i }).click();
+    await expect(page.locator('#runnerResults')).toBeVisible();
+
+    await expect(page.locator('#allureFrame')).toBeHidden();
+    await expect(page.locator('#allureFrame')).not.toHaveAttribute('src', /./);
+    expect(fetched).toBe(false);
+
+    // the way to it stays, and the footer comes straight after
+    const link = page.locator('#reportLink');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', new RegExp(REPORT.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+    const bar = await page.locator('.allure-embed').boundingBox();
+    const foot = await page.locator('.foot').boundingBox();
+    expect(foot!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
+  });
+
+  test('on a wide screen the report is still embedded', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.reload();
+    await page.getByRole('button', { name: /run the qa suites/i }).click();
+    await expect(page.locator('#runnerResults')).toBeVisible();
+    await expect(page.locator('#allureFrame')).toBeVisible();
+    await expect(page.locator('#allureFrame')).toHaveAttribute('src', /./);
+  });
+
+  test('a full history chart does not push the page sideways on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 393, height: 700 });
+    const runs = Array.from({ length: 20 }, (_, i) => ({ data: { duration: 40000 + i * 1500 } }));
+    await page.route(`${REPORT}/widgets/duration-trend.json`, (route) => route.fulfill({ json: runs }));
+    await page.route(`${REPORT}/widgets/history-trend.json`, (route) =>
+      route.fulfill({
+        json: Array.from({ length: 20 }, (_, i) => ({
+          buildOrder: 564 + i,
+          data: { failed: i === 3 ? 1 : 0, broken: 0, passed: 4, total: 4 },
+        })),
+      }),
+    );
+    await page.reload();
+
+    await page.getByRole('button', { name: /run the qa suites/i }).click();
+    await expect(page.locator('#runnerResults')).toBeVisible();
+    await expect(page.locator('#trend .trend-col')).toHaveCount(20);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
 });
 
 test.describe('tools page', () => {
@@ -1250,5 +1332,199 @@ test.describe('tools page', () => {
   test('the tools page returns to the portfolio', async ({ page }) => {
     await page.goto('/tools.html');
     await expect(page.locator('a[href="index.html#projects"]').first()).toBeVisible();
+  });
+});
+
+/* iPhone 13 in Safari, with the browser's own bars on screen: 390 wide and
+   about 660 tall. The bar used to put 460px of menu inside 348px of screen
+   here, with Reads and Contact past the right edge under a fade. */
+test.describe('the bar on a phone', () => {
+  test.use({ viewport: { width: 390, height: 660 } });
+
+  test('the menu fits the screen, with nothing past its right edge', async ({ page }) => {
+    await page.goto('/');
+    const fit = await page.evaluate(() => {
+      const nav = document.getElementById('nav')!;
+      return { hidden: nav.scrollWidth - nav.clientWidth, bar: document.getElementById('bar')!.offsetHeight };
+    });
+    expect(fit.hidden, 'the menu scrolls sideways').toBe(0);
+    expect(fit.bar, 'the bar eats more of the screen than it used to').toBeLessThanOrEqual(104);
+  });
+
+  test('the five first sections are on show, each big enough to tap', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['home', 'me', 'journey', 'skills', 'projects']) {
+      const tab = page.locator(`.nav > a[href="#${id}"]`);
+      await expect(tab, id).toBeVisible();
+      const box = (await tab.boundingBox())!;
+      expect(box.height, id).toBeGreaterThanOrEqual(38);
+    }
+    await expect(page.locator('#navMore')).toBeVisible();
+    await expect(page.locator('.nav a[href="#reads"]')).toBeHidden();
+  });
+
+  test('More opens Reads and Contact, and closes again', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#navMore').click();
+    await expect(page.locator('#navMore')).toHaveAttribute('aria-expanded', 'true');
+    await expect(page.locator('.nav a[href="#reads"]')).toBeVisible();
+    await expect(page.locator('.nav a[href="#contact"]')).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.nav a[href="#reads"]')).toBeHidden();
+    await expect(page.locator('#navMore')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a section behind More is marked on the button that holds it', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#navMore').click();
+    await page.locator('.nav a[href="#reads"]').click();
+    await expect(page.locator('#navMore')).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('.nav a[href="#reads"]'), 'the panel stays open over the page').toBeHidden();
+  });
+
+  test('every tab still reaches its own section', async ({ page }) => {
+    await page.goto('/');
+    for (const id of ['me', 'journey', 'skills', 'projects', 'reads', 'contact']) {
+      await navClick(page, `#${id}`);
+      await expect(page.locator(`#${id} h2`).first(), id).toBeInViewport();
+    }
+  });
+});
+
+/* The bar on a phone is one row and nothing else: the logo is gone and the
+   two utilities have moved in behind More. These check the shape the move
+   leaves behind, and that nothing was lost on the way. */
+test.describe('the phone bar carries its utilities behind More', () => {
+  test.use({ viewport: { width: 393, height: 700 } });
+
+  test('the bar is a single row of tabs, with no logo and no utility strip', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.bar .mark')).toBeHidden();
+    const bar = await page.locator('.bar').boundingBox();
+    expect(bar?.height).toBe(56);
+    // every tab on one line: they all share a top edge
+    const tops = await page.locator('#nav > a, #navMore').evaluateAll(
+      (els) => [...new Set(els.map((e) => Math.round(e.getBoundingClientRect().top)))],
+    );
+    expect(tops).toHaveLength(1);
+    await expect(page.locator('#nav > a')).toHaveCount(5);
+  });
+
+  test('More holds Reads, Contact, the theme switch and the CV', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#theme')).toBeHidden();
+    await page.locator('#navMore').click();
+    for (const name of ['Reads', 'Contact', 'Theme', 'CV']) {
+      await expect(page.locator('#navExtra').getByText(name, { exact: true })).toBeVisible();
+    }
+    // the panel is a list, so every row is big enough to tap
+    const heights = await page.locator('#navExtra a, #navExtra button').evaluateAll(
+      (els) => els.map((e) => Math.round(e.getBoundingClientRect().height)),
+    );
+    expect(Math.min(...heights)).toBeGreaterThanOrEqual(42);
+  });
+
+  test('the CV in the panel is still the PDF, and there is only one of it', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#navMore').click();
+    const cv = page.locator('.bar a[href$="Emanuela-Telescu-CV.pdf"]');
+    await expect(cv).toHaveCount(1);
+    await expect(cv).toHaveAttribute('download', /\.pdf$/);
+  });
+
+  /* Switching the theme is not leaving the panel, so the panel stays up. The
+     two links and the CV do take you somewhere, so those still close it. */
+  test('the theme switch works inside the panel and leaves it open', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#navMore').click();
+    const before = await page.evaluate(() => document.documentElement.dataset.theme);
+    await page.locator('#theme').click();
+    expect(await page.evaluate(() => document.documentElement.dataset.theme)).not.toBe(before);
+    await expect(page.locator('#navExtra')).toBeVisible();
+
+    await page.locator('#navExtra a[href="#reads"]').click();
+    await expect(page.locator('#navExtra')).toBeHidden();
+  });
+
+  /* A sticky element that carries a backdrop-filter can be dropped from the
+     paint for the whole of a scroll: tapping a tab made the menu vanish until
+     the page came to rest, while its geometry said it was still at top:0 the
+     entire time. Putting the filter on a child was not enough - it held on one
+     machine and not on another. There is no filter anywhere in the bar now,
+     and that is what this holds to: the bar is painted by its background
+     alone, which does not depend on the graphics path underneath it. */
+  test('nothing in the sticky bar carries a backdrop filter', async ({ page }) => {
+    await page.goto('/');
+    const bar = page.locator('.bar');
+    expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
+    const filters = await bar.evaluate((e) => {
+      const of = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).backdropFilter;
+      return [of(e), of(e, '::before'), of(e, '::after'), ...[...e.querySelectorAll('*')].map((k) => of(k))];
+    });
+    expect(filters.filter((f) => f && f !== 'none')).toEqual([]);
+    // and it is still a visible bar, not a transparent one
+    expect(await bar.evaluate((e) => getComputedStyle(e).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+  });
+
+  /* The footer is the one bar that is not pinned on a phone: two fixed strips
+     would leave the screen to the content between them. */
+  test('the footer is not pinned, so only the top bar holds its place', async ({ page }) => {
+    await page.goto('/');
+    expect(await page.locator('.foot').evaluate((e) => getComputedStyle(e).position)).not.toBe('fixed');
+  });
+});
+
+test.describe('the bar without javascript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 660 } });
+
+  test('every link and both utilities are still in the bar, and More is not', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.nav a[href="#reads"]')).toBeVisible();
+    await expect(page.locator('.nav a[href="#contact"]')).toBeVisible();
+    await expect(page.locator('#navMore')).toBeHidden();
+    /* The script is what moves these two into the panel and hides the logo.
+       With no script to run, they stay where the markup put them, so nothing
+       a visitor needs is behind a button that never appears. */
+    await expect(page.locator('#theme')).toBeVisible();
+    await expect(page.locator('.bar a[href$="Emanuela-Telescu-CV.pdf"]')).toBeVisible();
+    await expect(page.locator('.bar .mark')).toBeVisible();
+  });
+});
+
+/* The envelope in the footer asked for #contact and landed in the middle of
+   #projects: the browser jumped while the page above was still short, and the
+   fonts and the radar then grew underneath it and carried the target away. */
+test.describe('an address that names a section', () => {
+  for (const size of [
+    { width: 390, height: 660 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`#contact lands on contact at ${size.width}x${size.height}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/index.html#contact', { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('#contact h2').first()).toBeInViewport();
+    });
+  }
+
+  test('the envelope in the footer of another page reaches contact', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 660 });
+    await page.goto('/terms.html');
+    await page.locator('.foot-links a[href="index.html#contact"]').click();
+    await page.waitForLoadState('load');
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('#contact h2').first()).toBeInViewport();
+  });
+});
+
+test.describe('the CV', () => {
+  test('is the PDF, and the page that duplicated it is gone', async ({ page }) => {
+    const pdf = await page.request.get('/assets/cv/Emanuela-Telescu-CV.pdf');
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()['content-type']).toContain('pdf');
+
+    const gone = await page.request.get('/cv.html');
+    expect(gone.status()).toBe(404);
   });
 });
