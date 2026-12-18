@@ -15,6 +15,13 @@ const barTool = async (page: Page, locator: string) => {
 
 const onAPhone = (page: Page) => (page.viewportSize()?.width ?? 0) <= 640;
 
+/* Hover states are gated on a pointer that can rest on a thing without
+   pressing it, because a finger cannot: a touch browser fires hover on tap
+   and then leaves it on, so a tapped card stayed lifted until something else
+   was tapped. A test that hovers therefore asks the page first. */
+const canHover = (page: Page) =>
+  page.evaluate(() => matchMedia('(hover:hover) and (pointer:fine)').matches);
+
 const navClick = async (page: Page, hash: string) => {
   const link = page.locator(`.nav a[href="${hash}"]`);
   if (!(await link.isVisible())) await page.locator('#navMore').click();
@@ -201,7 +208,9 @@ test.describe('home page', () => {
     const rest = await colour();
     await cue.hover();
     await page.waitForTimeout(400);
-    expect(await colour()).not.toBe(rest);
+    if (await canHover(page)) expect(await colour()).not.toBe(rest);
+    // on a finger, the same gesture must leave no state behind
+    else expect(await colour()).toBe(rest);
   });
 
   // A wide but short window is where this went wrong, so it is the one the
@@ -238,7 +247,8 @@ test.describe('home page', () => {
     const rest = await paint();
     await card.hover();
     await page.waitForTimeout(400);
-    expect(await paint()).not.toBe(rest);
+    if (await canHover(page)) expect(await paint()).not.toBe(rest);
+    else expect(await paint()).toBe(rest);
   });
 
   test('a legend group dims every skill outside it', async ({ page }) => {
@@ -1454,10 +1464,20 @@ test.describe('the phone bar carries its utilities behind More', () => {
      machine and not on another. There is no filter anywhere in the bar now,
      and that is what this holds to: the bar is painted by its background
      alone, which does not depend on the graphics path underneath it. */
-  test('nothing in the sticky bar carries a backdrop filter', async ({ page }) => {
+  test('the bar is fixed, and nothing in it carries a backdrop filter', async ({ page }) => {
     await page.goto('/');
     const bar = page.locator('.bar');
-    expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('sticky');
+    /* fixed and not sticky: a sticky bar is laid out in the flow and its
+       offset is recomputed as the page moves, which on a phone does not
+       always keep up with the scroll, and it is pinned vertically only, so
+       any sideways pan slides it off the screen. */
+    expect(await bar.evaluate((e) => getComputedStyle(e).position)).toBe('fixed');
+    // out of the flow, so body owes the document the height the bar took
+    const [barH, padTop] = await page.evaluate(() => [
+      document.querySelector('.bar')!.getBoundingClientRect().height,
+      parseFloat(getComputedStyle(document.body).paddingTop),
+    ]);
+    expect(Math.round(padTop)).toBe(Math.round(barH));
     const filters = await bar.evaluate((e) => {
       const of = (el: Element, pseudo?: string) => getComputedStyle(el, pseudo).backdropFilter;
       return [of(e), of(e, '::before'), of(e, '::after'), ...[...e.querySelectorAll('*')].map((k) => of(k))];

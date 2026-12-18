@@ -103,7 +103,17 @@ section.graphite + section{padding-top:var(--section)}
 .nav{justify-self:center;display:flex;gap:2px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow-x:auto;scrollbar-width:none;max-width:100%}
 .nav::-webkit-scrollbar{display:none}
 .nav a{flex:none;display:flex;align-items:center;min-height:36px;padding:0 14px;border-radius:8px;color:var(--soft);text-decoration:none;font-size:.9375rem;font-weight:500;transition:background-color .2s var(--ease),color .2s var(--ease)}
-.nav a:hover{color:var(--ink);background:var(--bg)}
+/* Hover is for a pointer that can rest on a thing without pressing it. A
+   finger cannot: on a touch screen the browser fires the hover state on tap
+   and then leaves it on, so a tapped card stayed lifted, shadowed and
+   gold-bordered until something else was tapped - the page looked like it
+   had an item selected when it had only been touched. Every hover-only rule
+   below is gated on a pointer that can actually hover; the states that
+   matter to a finger (:active, :focus-visible, and the classes the script
+   sets) are not gated and are what a phone gets. */
+@media (hover:hover) and (pointer:fine){
+  .nav a:hover{color:var(--ink);background:var(--bg)}
+}
 .nav a[aria-current="true"]{color:var(--pri);background:var(--pri-wash)}
 /* Reads and Contact live in a span so a phone can fold them behind "More".
    On a wide screen the span is not a box at all: display:contents hands its
@@ -116,7 +126,9 @@ section.graphite + section{padding-top:var(--section)}
    where the row it joins is a list of labels rather than a strip of icons */
 .tooltxt{display:none}
 .icon-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer;text-decoration:none;transition:border-color .2s var(--ease)}
-.icon-btn:hover{border-color:var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .icon-btn:hover{border-color:var(--ink)}
+}
 .icon-btn svg{width:18px;height:18px}
 .theme .sun{display:none}
 :root[data-theme="dark"] .theme .sun{display:block}
@@ -126,9 +138,13 @@ section.graphite + section{padding-top:var(--section)}
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;white-space:nowrap;border-radius:6px;font:500 .9375rem/1 var(--body);border:1px solid transparent;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)}
 .btn svg{width:16px;height:16px;flex:none}
 .btn-p{background:var(--pri);color:var(--on-pri)}
-.btn-p:hover{background:var(--pri-hover);text-decoration:none;transform:translateY(-1px)}
+@media (hover:hover) and (pointer:fine){
+  .btn-p:hover{background:var(--pri-hover);text-decoration:none;transform:translateY(-1px)}
+}
 .btn-s{background:var(--surface);color:var(--ink);border-color:var(--line-strong)}
-.btn-s:hover{border-color:var(--ink);text-decoration:none;transform:translateY(-1px)}
+@media (hover:hover) and (pointer:fine){
+  .btn-s:hover{border-color:var(--ink);text-decoration:none;transform:translateY(-1px)}
+}
 
 /* ---------- home ---------- */
 /* The hero is given the screen minus the two bars, and its breathing room is
@@ -155,7 +171,8 @@ section.graphite + section{padding-top:var(--section)}
 .avatar .ph{position:absolute;inset:0;border-radius:50%;overflow:hidden;background:var(--line);box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line-strong),0 24px 50px -24px rgba(21,25,30,.55)}
 .avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 28%}
 .avatar .duo{filter:url(#duotone);transition:opacity .6s var(--ease)}
-.avatar:hover .duo,.avatar.real .duo{opacity:0}
+.avatar.real .duo{opacity:0}
+@media (hover:hover) and (pointer:fine){.avatar:hover .duo{opacity:0}}
 .avatar .scan{position:absolute;left:0;right:0;height:38%;top:-40%;background:linear-gradient(180deg,transparent,rgba(134,166,255,.3) 70%,rgba(255,255,255,.6) 72%,transparent 74%);animation:scan 9s 1.4s var(--ease) infinite;pointer-events:none;mix-blend-mode:screen}
 @keyframes scan{0%{top:-40%}30%,100%{top:110%}}
 .orbit{position:absolute;inset:-22%;pointer-events:none}
@@ -178,7 +195,9 @@ section.graphite + section{padding-top:var(--section)}
 .lede{font-size:clamp(1.0625rem,1rem + .35vw,1.25rem);margin-top:18px;color:var(--ink);max-width:40ch;animation:fade .6s 1.1s var(--ease) both}
 .socials{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:28px;animation:fade .6s 1.25s var(--ease) both}
 .socials a{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);transition:transform .25s var(--ease),border-color .2s,color .2s}
-.socials a:hover{transform:translateY(-3px);border-color:var(--pri);color:var(--pri)}
+@media (hover:hover) and (pointer:fine){
+  .socials a:hover{transform:translateY(-3px);border-color:var(--pri);color:var(--pri)}
+}
 .socials svg{width:20px;height:20px}
 .cue{margin-top:clamp(28px,4vw,44px);display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.75rem;color:var(--faint);text-decoration:none;animation:fade .6s 1.4s var(--ease) both;transition:color .2s var(--ease)}
 .cue svg{width:14px;height:14px;animation:bob 2.4s var(--ease) infinite}
@@ -188,8 +207,10 @@ section.graphite + section{padding-top:var(--section)}
    under the pointer. It wears its own class, so the rule that colours plain
    links in text does not reach it. Hovering now brings it up to full ink and
    the arrow hurries, which is the cue answering rather than a second cue. */
-.cue:hover{color:var(--ink)}
-.cue:hover svg{animation-duration:1.1s}
+@media (hover:hover) and (pointer:fine){
+  .cue:hover{color:var(--ink)}
+  .cue:hover svg{animation-duration:1.1s}
+}
 @keyframes bob{50%{transform:translateY(4px)}}
 
 /* ---------- me ---------- */
@@ -227,7 +248,9 @@ section.graphite + section{padding-top:var(--section)}
 .job:nth-child(odd)::before{left:-42px}
 .job.current::before{background:var(--pri);box-shadow:0 0 0 5px var(--pri-wash)}
 .job-card{background:var(--surface);border:1px solid var(--line);border-radius:8px;transition:border-color .2s var(--ease),box-shadow .3s var(--ease)}
-.job-card:hover{border-color:var(--line-strong)}
+@media (hover:hover) and (pointer:fine){
+  .job-card:hover{border-color:var(--line-strong)}
+}
 .job-card:has([aria-expanded="true"]){border-color:var(--pri);box-shadow:0 18px 40px -30px rgba(36,80,200,.6)}
 .job-head{all:unset;box-sizing:border-box;width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 24px;gap:14px;align-items:center;padding:16px 18px;cursor:pointer;border-radius:8px}
 .job-head:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
@@ -251,7 +274,20 @@ section.graphite + section{padding-top:var(--section)}
 
 /* ---------- skills: radar, rings are recency, quarters are groups, a sweep lights each skill as it passes ---------- */
 .radar-wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
-.radar{position:relative;width:100%;max-width:640px;aspect-ratio:1;margin-inline:auto;--D:7s}
+/* overflow:clip, because the sweep inside this box spins. The sweep is a disc,
+   but its box is the square the disc is drawn in, and a rotated square's
+   bounding box is wider than the square: this one swung between 353px and
+   499px inside a 393px phone, so every seven seconds the document grew up to
+   53px wider than the screen and the page could be panned sideways. That is
+   most of why the bar looked like it was disappearing - a sticky bar is
+   pinned vertically only, so a sideways pan slides it off the screen.
+
+   Clipping to this box costs nothing. A disc turned about its own centre
+   covers the same pixels at every angle, so only the empty corners are cut,
+   and measured here nothing else in the radar - rings, axes, both sets of
+   labels - reaches the edge of the box, let alone past it. clip and not
+   hidden: hidden would make this a scroll container, and clip does not. */
+.radar{position:relative;width:100%;max-width:640px;aspect-ratio:1;margin-inline:auto;--D:7s;overflow:clip}
 .radar svg.grid{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .radar .ring{fill:none;stroke:var(--line-strong);stroke-width:1}
 .radar .ring.now{fill:color-mix(in srgb,var(--pri) 5%,transparent)}
@@ -271,7 +307,8 @@ section.graphite + section{padding-top:var(--section)}
 .rl.now .dot{background:var(--c)}
 @keyframes ping{0%{transform:scale(1.7);box-shadow:0 0 0 5px color-mix(in srgb,var(--pri) 25%,transparent)}10%{transform:scale(1);box-shadow:0 0 0 0 transparent}100%{transform:scale(1)}}
 .rl .txt{background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 4px;border-radius:4px}
-.rl:hover .txt,.rl.sel .txt{background:var(--ink);color:var(--bg)}
+.rl.sel .txt{background:var(--ink);color:var(--bg)}
+@media (hover:hover) and (pointer:fine){.rl:hover .txt{background:var(--ink);color:var(--bg)}}
 .rl .txt .sub{display:block;white-space:normal;max-width:118px;font-size:.6875rem;font-weight:400;line-height:1.25;opacity:.8}
 .rl.lft .txt{text-align:right}
 .rl.off{opacity:.18}
@@ -290,7 +327,9 @@ section.graphite + section{padding-top:var(--section)}
    darken and lift by the same 1px the buttons use, so the page answers alike
    wherever it is pointed at. The lift is what keeps a hovered card apart from
    a pressed one, which lands on the same colours. */
-.radar-side .legend button:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-1px)}
+@media (hover:hover) and (pointer:fine){
+  .radar-side .legend button:hover{color:var(--ink);border-color:var(--ink);transform:translateY(-1px)}
+}
 .rings-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--mono);font-size:.75rem;color:var(--soft)}
 .rings-key span{display:inline-flex;align-items:center;gap:6px}
 .rings-key i{width:10px;height:10px;border-radius:50%;border:2px solid var(--pri)}
@@ -319,7 +358,9 @@ section.graphite + section{padding-top:var(--section)}
 .radar-wrap.dots .sk-list{display:flex;flex-wrap:wrap;gap:6px}
 .sk-list button{font:500 .8125rem/1.2 var(--body);min-height:36px;padding:6px 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:inline-flex;align-items:center;gap:6px;cursor:pointer;transition:border-color .2s var(--ease)}
 .sk-list button .d{width:8px;height:8px;border-radius:2px;background:var(--c)}
-.sk-list button:hover{border-color:var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .sk-list button:hover{border-color:var(--ink)}
+}
 .sk-list button[aria-pressed="true"]{border-color:var(--pri);background:var(--pri-wash)}
 .sk-list button.off{opacity:.3}
 
@@ -354,13 +395,17 @@ section.graphite + section{padding-top:var(--section)}
 /* ---------- reads: a centred carousel of article cards ---------- */
 .reads-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
 .car-btn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:border-color .2s,opacity .2s}
-.car-btn:hover:not(:disabled){border-color:var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .car-btn:hover:not(:disabled){border-color:var(--ink)}
+}
 .car-btn:disabled{opacity:.35;cursor:not-allowed}
 .car-btn svg{width:18px;height:18px}
 .track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;justify-content:safe center;padding:6px 2px 10px}
 .track::-webkit-scrollbar{display:none}
 .art{flex:0 0 clamp(236px,24vw,260px);scroll-snap-align:center;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;transition:border-color .2s var(--ease),transform .3s var(--ease),box-shadow .3s var(--ease)}
-.art:hover{border-color:var(--pri);transform:translateY(-4px);box-shadow:0 20px 40px -28px rgba(21,25,30,.5);text-decoration:none}
+@media (hover:hover) and (pointer:fine){
+  .art:hover{border-color:var(--pri);transform:translateY(-4px);box-shadow:0 20px 40px -28px rgba(21,25,30,.5);text-decoration:none}
+}
 .art img{width:100%;height:auto;aspect-ratio:1018/530;object-fit:cover;background:#0F1A2B}
 .art-body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
 .art h3{font-size:1rem;font-weight:650;line-height:1.3;letter-spacing:-.01em}
@@ -370,7 +415,9 @@ section.graphite + section{padding-top:var(--section)}
 .reads-foot{display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:24px}
 .btn[aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 /* a button that cannot be used does not answer the pointer */
-.btn[aria-disabled="true"]:hover{border-color:var(--line-strong);transform:none}
+@media (hover:hover) and (pointer:fine){
+  .btn[aria-disabled="true"]:hover{border-color:var(--line-strong);transform:none}
+}
 .soon-note{font-family:var(--mono);font-size:.6875rem;color:var(--faint)}
 @media (max-width:640px){
   .reads-row{grid-template-columns:1fr 1fr;row-gap:14px}
@@ -387,7 +434,9 @@ section.graphite + section{padding-top:var(--section)}
 .channel dt{font-family:var(--mono);font-size:.6875rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft)}
 .channel dd{margin:0;overflow-wrap:anywhere}
 .copy{font:500 .8125rem/1 var(--body);min-height:34px;padding:0 12px;border-radius:6px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);cursor:pointer}
-.copy:hover{border-color:var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .copy:hover{border-color:var(--ink)}
+}
 form{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,3vw,32px);display:grid;gap:16px}
 .row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 .f{display:flex;flex-direction:column;gap:6px}
@@ -419,13 +468,17 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
    theme nothing happened under the pointer. The pill is now mixed from --pri
    itself, 16% of it over the surface, inside a hairline of the same cobalt. */
 .foot-links a{transition:background-color .2s var(--ease),color .2s var(--ease),box-shadow .2s var(--ease)}
-.foot-links a:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 16%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 38%,transparent)}
+@media (hover:hover) and (pointer:fine){
+  .foot-links a:hover{color:var(--pri);background:color-mix(in srgb,var(--pri) 16%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--pri) 38%,transparent)}
+}
 .foot-links svg{width:17px;height:17px}
 .proto{font-family:var(--mono);font-size:.6875rem;color:var(--gold)}
 .ver{font-family:var(--mono);font-size:.6875rem;color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-left:8px}
 .foot-legal{display:flex;gap:18px}
 .foot-legal a{color:var(--soft);text-decoration:none}
-.foot-legal a:hover{color:var(--pri);text-decoration:underline}
+@media (hover:hover) and (pointer:fine){
+  .foot-legal a:hover{color:var(--pri);text-decoration:underline}
+}
 
 /* ---------- body text aligned to both edges ---------- */
 @media (min-width:480px){
@@ -472,6 +525,34 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
      behind a "More" button, open to a tap and announced to a screen reader.
      Nothing is past an edge, so nothing has to be discovered. */
   :root{--header-h:92px}
+
+  /* ---------- fixed, not sticky ----------
+     The bar still went missing on a phone while the page moved, after the
+     backdrop-filter came off it. The filter was one reason it was not
+     painted; being sticky is the other, and the one that is left.
+
+     A sticky element is laid out in the flow and its offset is recomputed as
+     the page scrolls. On a phone that recomputation and the scroll do not
+     always happen together: momentum scrolling and the browser's own
+     collapsing toolbar both move the page without the bar being given a new
+     position in time, so for as long as the movement lasts the bar is drawn
+     where it no longer is - which, from the reader's seat, is gone. A fixed
+     element is not in the flow and has no offset to recompute: it is painted
+     against the viewport, and the scroll cannot leave it behind.
+
+     The evidence for this is in the page already. The footer below 768px is
+     the only other pinned thing here, it is fixed rather than sticky, and in
+     all of this it has never once been reported as flickering.
+
+     Taking the bar out of the flow leaves a gap of exactly its own height at
+     the top of the document, so body is given it back as padding. The
+     arithmetic is the same either way, which is why nothing below moves:
+     sticky, the bar occupied those pixels itself; fixed, the padding does.
+     The anchors need no change, because scroll-margin-top was already
+     measured in --header-h. */
+  .bar{position:fixed;left:0;right:0}
+  body{padding-top:calc(var(--header-h) + env(safe-area-inset-top,0px))}
+
   .bar-inner{grid-template-rows:46px auto;row-gap:0;column-gap:8px;align-items:center}
   .mark{grid-row:1;grid-column:1}
   .tools{grid-row:1;grid-column:3}
@@ -568,7 +649,6 @@ form{position:relative;background:var(--surface);border:1px solid var(--line);bo
 .avatar.cut{width:clamp(200px,min(32vw,calc(87vh - 503px)),460px);border-radius:0;cursor:default}
 .avatar.cut .orbit{inset:-14%}
 .avatar.cut .cutout{position:relative;z-index:1;display:block;width:100%;height:auto;
-  -webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)}
   -webkit-mask-image:linear-gradient(to bottom,#000 82%,transparent);mask-image:linear-gradient(to bottom,#000 82%,transparent)}
 
 /* Me: the cut-out sits beside the text, centred on it, and no longer sticks while scrolling */

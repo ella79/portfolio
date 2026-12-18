@@ -46,7 +46,17 @@
   font-size:.8125rem;color:var(--teal-dark);text-decoration:none;
   border-bottom:1px solid transparent;transition:border-color .2s ease;
 }
-.prov-link:hover{border-bottom-color:var(--teal)}
+/* Hover is for a pointer that can rest on a thing without pressing it. A
+   finger cannot: on a touch screen the browser fires the hover state on tap
+   and then leaves it on, so a tapped card stayed lifted, shadowed and
+   gold-bordered until something else was tapped - the page looked like it
+   had an item selected when it had only been touched. Every hover-only rule
+   below is gated on a pointer that can actually hover; the states that
+   matter to a finger (:active, :focus-visible, and the classes the script
+   sets) are not gated and are what a phone gets. */
+@media (hover:hover) and (pointer:fine){
+  .prov-link:hover{border-bottom-color:var(--teal)}
+}
 
 .runner-stats{display:grid;grid-template-columns:repeat(4,1fr);margin-top:20px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
 .runner-stats .stat{padding:20px 22px;border-right:1px solid var(--line)}
@@ -70,7 +80,9 @@
   background:none;border:0;font:inherit;color:var(--ink);text-align:left;cursor:pointer;
   transition:background .2s ease;
 }
-.suite-head:hover{background:var(--teal-wash)}
+@media (hover:hover) and (pointer:fine){
+  .suite-head:hover{background:var(--teal-wash)}
+}
 /* The status of a suite, not a control. It used to be a cross, which in a row
    that also expands reads as a close button rather than as a verdict, and it
    said the same thing open or shut. A tick for a clean suite and an exclamation
@@ -122,7 +134,9 @@
   font:inherit;color:var(--ink);cursor:pointer;
   transition:border-color .2s ease,background .2s ease,color .2s ease;
 }
-.cb-engines-chip:hover{border-color:var(--teal)}
+@media (hover:hover) and (pointer:fine){
+  .cb-engines-chip:hover{border-color:var(--teal)}
+}
 /* what the chip counts is passing results, not results that ran: both browsers
    in the row ran, and 0/20 beside 20/20 read as one of them never having
    started. The word is the fix; the number on its own cannot say it. */
@@ -210,7 +224,9 @@
 }
 .console-actions .hint{font-size:.8125rem;color:#8ea6b0;margin:0;flex:1;min-width:210px}
 .btn-run{background:#86A6FF;border-color:#86A6FF;color:#0C1417;font-weight:600}
-.btn-run:hover{background:#A9C0FF;border-color:#A9C0FF;transform:translateY(-1px)}
+@media (hover:hover) and (pointer:fine){
+  .btn-run:hover{background:#A9C0FF;border-color:#A9C0FF;transform:translateY(-1px)}
+}
 .btn-run[disabled]{opacity:.6;cursor:default;transform:none}
 
 /* the addresses CI keeps current, listed where they can be reached without
@@ -225,11 +241,15 @@
   font-size:.8125rem;color:var(--teal-dark);text-decoration:none;
   border-bottom:1px solid var(--teal-wash);transition:border-color .2s ease;
 }
-.published a:hover{border-bottom-color:var(--teal)}
+@media (hover:hover) and (pointer:fine){
+  .published a:hover{border-bottom-color:var(--teal)}
+}
 
 .card-links{font-size:.8125rem;color:var(--ink-soft);margin:0 0 22px}
 .card-links a{color:var(--teal-dark);text-decoration:none;border-bottom:1px solid var(--teal-wash);transition:border-color .2s ease}
-.card-links a:hover{border-bottom-color:var(--teal)}
+@media (hover:hover) and (pointer:fine){
+  .card-links a:hover{border-bottom-color:var(--teal)}
+}
 
 /* a run that did not come back clean says so, in the colour this site keeps for
    a number worth stopping on */
@@ -317,7 +337,9 @@
 .trend{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:auto}
 .trend-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:8px}
 .trend-bar{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--teal);opacity:.85;transition:opacity .2s ease}
-.trend-col:hover .trend-bar{opacity:1}
+@media (hover:hover) and (pointer:fine){
+  .trend-col:hover .trend-bar{opacity:1}
+}
 .trend-col.is-fail .trend-bar{background:var(--amber)}
 .trend-l{font-family:var(--font-mono);font-size:.6875rem;color:var(--ink-soft)}
 
