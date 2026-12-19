@@ -16,15 +16,45 @@ concurrency:
 permissions:
   contents: read
 
-# Three jobs rather than one, and the shape is the point. GitHub draws the
+# Four jobs rather than one, and the shape is the point. GitHub draws the
 # graph on the run page from the needs below, so the pipeline can be read at a
-# glance: the contract check and the browser suite are independent and run side
-# by side, and the summary waits for both and reports the run as a whole.
+# glance: static analysis, the contract check and the browser suite are
+# independent and run side by side, and the summary waits for the two that ran
+# the site and reports the run as a whole. Lint is deliberately not one of
+# them: a formatting slip should not hide which tests fell over.
+#
+#   static
 #
 #   contract ─┐
 #             ├─→ summary
 #   smoke ────┘
 jobs:
+  # Types, lint and formatting before anything opens a browser. It is the
+  # cheapest job in the pipeline, and it fails on the things a reviewer should
+  # never have to spend a comment on.
+  static:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: corepack enable && yarn install --immutable
+
+      - name: Typecheck
+        run: yarn typecheck
+
+      - name: ESLint
+        run: yarn lint
+
+      - name: Prettier
+        run: yarn format:check
+
   contract:
     name: Report contract
     runs-on: ubuntu-latest

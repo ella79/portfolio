@@ -32,9 +32,18 @@ Security Policy on every page allows those two origins and nothing else.
 |-- scripts/serve.mjs            # the static server the tests and previews run on
 |-- scripts/verify-contract.mjs  # checks a report, published or on disk, against the contract
 |-- scripts/ci-summary.mjs       # turns the Playwright JSON report into the summary CI draws
-|-- tests/smoke.spec.ts          # the whole Playwright suite, one file
+|-- tests/home/                  # the landing page itself
+|-- tests/bar/                   # the top bar, on a phone and without javascript
+|-- tests/qa-suite/              # the suite runner and its dashboard
+|-- tests/projects/              # the project cards and the tools page
+|-- tests/routing/               # addresses, old anchors, the not found page
+|-- tests/legal/                 # privacy and terms
+|-- tests/assets/                # cache busting tokens, and the CV
+|-- tests/utils/                 # named selectors, bar helpers, Allure report fixtures
 |-- tests/fixtures/              # five stand-in Allure reports, for the contract check
 |-- playwright.config.ts         # two projects: desktop Chromium and a Pixel 7
+|-- tsconfig.json                # types for the suite; the site itself has no build step
+|-- eslint.config.mjs            # eslint, typescript-eslint and eslint-plugin-playwright
 |-- sitemap.xml, robots.txt      # what search engines are pointed at
 |-- .github/workflows/           # ci.yml, contract.yml, deploy.yml
 \-- SECURITY.md, LICENSE.md      # hardening, and all rights reserved
@@ -46,7 +55,10 @@ Security Policy on every page allows those two origins and nothing else.
 yarn install
 yarn serve          # http://127.0.0.1:8000
 yarn playwright:install:chromium
-yarn test
+yarn test            # 89 cases, on two projects
+yarn lint            # eslint, with the Playwright rules
+yarn typecheck       # tsc --noEmit over tests/ and the config
+yarn format          # prettier --write; yarn format:check in CI
 ```
 
 Serve the folder rather than opening the files: the Content Security Policy and
@@ -55,6 +67,19 @@ few lines of Node with no dependencies, and it answers an unknown path with
 `404.html` and a 404 the way GitHub Pages does.
 
 ## Tests
+
+One file per area, under `tests/<area>/<area>.spec.ts`, mirroring the layout of
+[agentic-playwright-suite](https://github.com/ella79/agentic-playwright-suite).
+`tests/utils/` holds what more than one of them needs: names for the selectors
+the suite reaches for repeatedly, the helpers that open the phone bar and ask
+the browser whether it can hover, and the Allure report fixtures the runner page
+is served.
+
+There is no page object layer, on purpose. These tests are white box against a
+single static page: most of them assert computed CSS, geometry and document
+overflow, and each asks something different of the same element, so a page
+object would wrap the same selectors in another layer without removing any
+duplication.
 
 Every check runs twice, on desktop Chromium and on a Pixel 7 viewport, so the
 count on a green run is double the number of cases written. It covers the paths
@@ -72,16 +97,20 @@ answers, an engine label the suite changed underneath.
 
 ## CI
 
-Three jobs, and the shape is deliberate. GitHub draws the graph on the run page
+Four jobs, and the shape is deliberate. GitHub draws the graph on the run page
 from the `needs` between them.
 
 ```
+static
+
 contract ─┐
           ├─→ summary
 smoke ────┘
 ```
 
-`contract` and `smoke` run side by side. `summary` waits for both and writes a
+`static` is typecheck, eslint and prettier, and it is on its own: a formatting
+slip should not hide which tests fell over. `contract` and `smoke` run side by
+side. `summary` waits for both and writes a
 markdown summary onto the run page: totals, a split per project, the slowest
 five, and a mermaid chart. It runs even when the suite went red, because that is
 exactly when somebody wants to see what fell over without downloading an
