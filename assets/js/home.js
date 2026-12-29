@@ -249,9 +249,13 @@ const gById = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 const QUART = {auto:[0,90], ai:[90,180], infra:[180,270], craft:[270,360]};   /* degrees clockwise from 12 o'clock */
 const BAND = [[.09,.46],[.50,.72],[.76,.96]];                               /* fraction of the radius, per ring */
 const SWEEP_S = 7;
+const SLACK = .035;                                                        /* how far into the gap beside its ring a label may drift */
 legend.innerHTML = GROUPS.map(g => `<button type="button" data-g="${g.id}" aria-pressed="false"><span class="sw g-${g.id}"></span>${g.name}</button>`).join("");
-/* a long name keeps its "(tools)" part on its own wrapped lines, so the label stays inside the radar */
-const radarLabel = n => { const i = n.indexOf(" ("); return i < 0 || n.length - i < 16 ? n : `${n.slice(0, i)}<span class="sub">${n.slice(i + 1)}</span>`; };
+/* A name whose "(tools)" part is a list of its own is more than a dot on a
+   radar can carry: the radar keeps the name itself, whole, and the panel
+   beside it spells the tools out once the skill is picked. A short "(...)",
+   as in "Framework design (POM)", is part of the name and stays. */
+const radarLabel = n => { const i = n.indexOf(" ("); return i < 0 || n.length - i < 16 ? n : n.slice(0, i); };
 const nodes = SKILLS.map((s,k) => {
   const g = gById[s.g];
   const el = document.createElement("button");
@@ -268,6 +272,9 @@ const listBtns = [...skList.querySelectorAll("button")];
 function layoutRadar(){
   const S = radar.clientWidth, R = S / 2, small = S < 520;
   radar.classList.toggle("dots", small); radar.parentElement.classList.toggle("dots", small);
+  /* the last stretch before the names give way to dots is the tightest one:
+     a smaller type keeps them apart, and whole */
+  radar.classList.toggle("tight", !small && S < 580);
   const buckets = {};
   nodes.forEach(n => (buckets[n.s.g + n.s.r] ||= []).push(n));
   Object.values(buckets).forEach(list => {
@@ -280,17 +287,39 @@ function layoutRadar(){
       if (n.s.fix){ n.a = n.s.fix.a; n.rf = n.s.fix.rf; }
     });
   });
+  /* A name is never cut by the radar's own overflow:clip: whatever room a
+     label is missing at an edge is taken by nudging it inwards, so the whole
+     of it stays inside the square the radar is drawn in. */
+  const EDGE = 2;
+  const fits = (n, lft) => lft ? n.x + 9 - n.w >= EDGE : n.x - 9 + n.w <= S - EDGE;
+  const clamp = n => {
+    if (small || !n.w) return;
+    n.x = n.lft ? Math.min(Math.max(n.x, n.w - 9 + EDGE), S - 9 - EDGE)
+                : Math.min(Math.max(n.x, 9 + EDGE), S + 9 - n.w - EDGE);
+    n.y = Math.min(Math.max(n.y, n.h / 2 + EDGE), S - n.h / 2 - EDGE);
+  };
   const place = n => {
     const rad = (n.a - 90) * Math.PI / 180;
     n.x = R + Math.cos(rad) * n.rf * R; n.y = R + Math.sin(rad) * n.rf * R;
-    n.lft = !small && (n.s.fix && n.s.fix.lft != null ? n.s.fix.lft : n.a > 180);
+    clamp(n);
   };
-  nodes.forEach(n => { place(n); n.el.classList.toggle("lft", n.lft); });
+  nodes.forEach(n => {
+    n.lft = !small && (n.s.fix && n.s.fix.lft != null ? n.s.fix.lft : n.a > 180);
+    place(n);
+  });
   {
     nodes.forEach(n => { n.w = small ? 20 : n.el.offsetWidth; n.h = small ? 20 : n.el.offsetHeight; });
+    /* the side a label is drawn on is settled once, now that its width is
+       known: it reads outwards from its dot, unless only the inward side
+       leaves room for all of it */
+    nodes.forEach(n => {
+      if (!small && !(n.s.fix && n.s.fix.lft != null) && !fits(n, n.lft) && fits(n, !n.lft)) n.lft = !n.lft;
+      n.el.classList.toggle("lft", n.lft);
+      clamp(n);
+    });
     const rect = n => small ? [n.x - 10, n.y - 10, n.x + 10, n.y + 10] : n.lft ? [n.x + 9 - n.w, n.y - n.h/2, n.x + 9, n.y + n.h/2] : [n.x - 9, n.y - n.h/2, n.x - 9 + n.w, n.y + n.h/2];
     /* push overlapping labels apart along the shorter overlap, then keep each one inside its own quarter and ring */
-    for (let it = 0; it < 400; it++){
+    for (let it = 0; it < 1200; it++){
       let moved = false;
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++){
         const P = nodes[i], Q = nodes[j], A = rect(P), B = rect(Q);
@@ -312,7 +341,10 @@ function layoutRadar(){
         if (n.s.g === "craft" && ang < 90) ang += 360;
         if (n.s.g === "auto" && ang > 270) ang -= 360;
         const [a0, a1] = QUART[n.s.g], [r0, r1] = BAND[n.s.r];
-        n.a = Math.min(Math.max(ang, a0 + 3), a1 - 3); n.rf = Math.min(Math.max(rf, r0), r1);
+        /* the gap between two rings is room the solver may use: a label that
+           drifts into it still reads as part of its own ring, and a crowded
+           quarter has somewhere to put the names it cannot fit otherwise */
+        n.a = Math.min(Math.max(ang, a0 + 3), a1 - 3); n.rf = Math.min(Math.max(rf, r0 - SLACK), r1 + SLACK);
         place(n);
       });
       if (!moved) break;
