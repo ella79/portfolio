@@ -242,6 +242,14 @@ section.band + section{padding-top:var(--section)}
 .job-body>div{overflow:hidden}
 .job-head[aria-expanded="true"]+.job-body{grid-template-rows:1fr}
 .job-body p{margin:0 18px;color:var(--soft);font-size:.9375rem;border-top:1px solid var(--line);padding-top:14px}
+/* Four roles over ten years read as a muddle in one sentence, and the reader
+   has to work out which title goes with which employer. They are listed the
+   way the skills panel lists where a skill was used: the title, the employer
+   under it, the years in the margin. */
+.job-body .roles{list-style:none;margin:12px 18px 0;padding:0;display:flex;flex-direction:column}
+.job-body .roles li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:8px;border-top:1px solid var(--line);font-size:.9375rem;color:var(--soft)}
+.job-body .roles li b{display:block;font-weight:600;color:var(--ink)}
+.job-body .roles li .w{font-family:var(--mono);font-size:.75rem;color:var(--faint);text-align:right;padding-top:3px;white-space:nowrap}
 .tags{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 18px;margin:0;list-style:none}
 .tags li{font-family:var(--mono);font-size:.6875rem;color:var(--slate);background:var(--slate-wash);padding:3px 8px;border-radius:4px}
 .tags li.ai{color:var(--gold);background:var(--gold-wash)}

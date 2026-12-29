@@ -114,8 +114,15 @@ const JOBS = [
   {co:"12snap", mark:"12", role:"Software QA Engineer", when:"09/2010 – 01/2013", extra:true,
    text:"Where my QA career started. I laid the foundations of the company's QA process and methodology and built its first TestLink test suite. I manually tested airline web and mobile apps on iOS, Android and across browsers, and managed content in Typo3 and First Spirit CMS.",
    tags:["QA process","TestLink","Manual testing","iOS","Android","Cross browser","Typo3","First Spirit"]},
+  /* Four roles over ten years read as a muddle in one sentence, and the reader
+     has to work out which title belongs to which employer. They are listed
+     instead, newest first, as the CV lists them. */
   {co:"Earlier roles", mark:"··", role:"Software, database and infrastructure", when:"08/2000 – 09/2010", extra:true,
-   text:"Software and database roles at Toluna and First Emergency Hospital, and infrastructure engineering at Iprotim and Halcrow, before moving into QA in 2010.",
+   text:"The ten years before QA, newest first.",
+   roles:[["Information System Engineer","Halcrow, a CH2M Company","03/2009 – 09/2010"],
+          ["Information System Engineer","Iprotim","05/2007 – 03/2009"],
+          ["Database Manager","Toluna","03/2006 – 05/2007"],
+          ["Software Programmer","First Emergency Hospital","08/2000 – 03/2006"]],
    tags:[]}
 ];
 
@@ -222,6 +229,7 @@ tl.insertAdjacentHTML("beforeend", JOBS.map((j,i) => `
       <div class="job-body" id="job-${i}" role="region" aria-labelledby="jobh-${i}">
         <div>
           <p>${j.text}</p>
+          ${j.roles ? `<ul class="roles">${j.roles.map(([r,c,w]) => `<li><span><b>${r}</b>${c}</span><span class="w">${w}</span></li>`).join("")}</ul>` : ""}
           ${j.tags.length ? `<ul class="tags">${j.tags.map(t => typeof t==="string" ? `<li>${t}</li>` : `<li class="ai">${t.t}</li>`).join("")}</ul>` : `<div class="tags-spacer"></div>`}
         </div>
       </div>
