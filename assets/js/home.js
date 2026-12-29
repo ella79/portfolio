@@ -357,6 +357,24 @@ function layoutRadar(){
       });
       if (!moved) break;
     }
+    /* a last pass that only separates. The ring and the quarter are no longer
+       held to, so two names the solver could not part inside them still come
+       apart: each drifts a few pixels out of its ring at most, and the labels
+       stay clear of one another whatever width the text measures on a given
+       machine, which is what the test asserts. */
+    for (let it = 0; !small && it < 400; it++){
+      let moved = false;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++){
+        const P = nodes[i], Q = nodes[j], A = rect(P), B = rect(Q);
+        if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) + 4 <= 0) continue;
+        const oy = Math.min(A[3], B[3]) - Math.max(A[1], B[1]) + 3;
+        if (oy <= 0) continue;
+        moved = true;
+        const d = (A[1] + A[3]) < (B[1] + B[3]) ? -1 : 1, m = oy / 2 + .5;
+        P.y += d * m; Q.y -= d * m; clamp(P); clamp(Q);
+      }
+      if (!moved) break;
+    }
   }
   nodes.forEach(n => {
     n.el.style.left = n.x + "px"; n.el.style.top = n.y + "px";
