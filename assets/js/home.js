@@ -100,7 +100,7 @@ const JOBS = [
    text:"Built regression suites in WebdriverIO and Jest across two enterprise platforms, maritime and insurance, then removed their dependency on live third party systems through Docker, Mountebank stubbing and Pega orchestration.",
    tags:["WebdriverIO","Jest","Docker","Mountebank","Pega"]},
   {co:"Confidential", mark:"Co", role:"Senior QA Engineer", when:"09/2019 – 09/2020",
-   text:"Automated regression tests in Java and Selenium with the Page Object Model, running from Jenkins on a Kubernetes-hosted Selenium Grid. Tested a map-based web app manually and through automation, checking markers, coordinates and addresses against REST API responses. Performed security-focused QA of a command and control (C2) red teaming platform and a modular PHP/ASPX post-exploitation framework, covering multi-stage agent deployment and remote command execution.",
+   text:"Built and maintained a Java and Selenium automation framework with the Page Object Model, running from Jenkins on a Kubernetes-hosted Selenium Grid. Tested a map-based web app manually and through automation, checking markers, coordinates and addresses against REST API responses. Performed security-focused QA of a command and control (C2) red teaming platform and a modular PHP/ASPX post-exploitation framework, covering multi-stage agent deployment and remote command execution.",
    tags:["Java","Selenium","Jenkins","Kubernetes","Security QA"]},
   {co:"Ness Digital Engineering", mark:"Ne", role:"Senior QA Engineer", when:"01/2019 – 08/2019",
    text:"Contributed to the C#, Selenium, SpecFlow and NUnit automation framework for a music platform with an Angular front end, then extended coverage into the API layer and cross browser suites on BrowserStack.",
