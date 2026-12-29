@@ -226,6 +226,40 @@ test.describe('home page', () => {
     expect(overlaps).toBe(0);
   });
 
+  // The names in the left half read outwards from their dot, and the longest
+  // of them ran past the radar's own edge, where overflow:clip took the rest:
+  // "Mountebank", "BrowserStack" and "Test strategy" each lost their first
+  // letters. Every label now stays inside the square the radar is drawn in.
+  test('no radar label is cut off at the radar edge', async ({ page }) => {
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    const outside = await page.evaluate(() => {
+      const radar = document.getElementById('radar')!;
+      const box = radar.getBoundingClientRect();
+      return [...radar.querySelectorAll('.rl')]
+        .filter((node) => {
+          const r = node.getBoundingClientRect();
+          return (
+            r.left < box.left - 1 || r.right > box.right + 1 ||
+            r.top < box.top - 1 || r.bottom > box.bottom + 1
+          );
+        })
+        .map((node) => node.getAttribute('aria-label'));
+    });
+    expect(outside, 'these labels run past the radar and are clipped').toEqual([]);
+  });
+
+  // A name whose "(tools)" part is a list of its own is shortened on the
+  // radar, so the panel beside it has to carry the whole of it.
+  test('a skill named after its tools is spelled out in the panel', async ({ page }) => {
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    const wide = await page.evaluate(() => !document.getElementById('radar')!.classList.contains('dots'));
+    const pick = wide
+      ? page.locator('.rl[aria-label^="Mobile: iOS"]')
+      : page.locator('#skList button', { hasText: 'Mobile: iOS' });
+    await pick.click();
+    await expect(page.locator('#skDetail h3')).toContainText('HockeyApp');
+  });
+
   // The hero's cue sat half under the fixed footer, which took the pointer as
   // well as the view: the link was visible, half of it, and answered nothing.
   // Both halves of that are worth holding: the pointer has to reach it, and

@@ -100,7 +100,7 @@ const JOBS = [
    text:"Built regression suites in WebdriverIO and Jest across two enterprise platforms, maritime and insurance, then removed their dependency on live third party systems through Docker, Mountebank stubbing and Pega orchestration.",
    tags:["WebdriverIO","Jest","Docker","Mountebank","Pega"]},
   {co:"Confidential", mark:"Co", role:"Senior QA Engineer", when:"09/2019 – 09/2020",
-   text:"Automated regression tests in Java and Selenium with the Page Object Model, running from Jenkins on a Kubernetes-hosted Selenium Grid. Tested a map-based web app manually and through automation, checking markers, coordinates and addresses against REST API responses. Performed security-focused QA of a command and control (C2) red teaming platform and a modular PHP/ASPX post-exploitation framework, covering multi-stage agent deployment and remote command execution.",
+   text:"Built and maintained a Java and Selenium automation framework with the Page Object Model, running from Jenkins on a Kubernetes-hosted Selenium Grid. Tested a map-based web app manually and through automation, checking markers, coordinates and addresses against REST API responses. Performed security-focused QA of a command and control (C2) red teaming platform and a modular PHP/ASPX post-exploitation framework, covering multi-stage agent deployment and remote command execution.",
    tags:["Java","Selenium","Jenkins","Kubernetes","Security QA"]},
   {co:"Ness Digital Engineering", mark:"Ne", role:"Senior QA Engineer", when:"01/2019 – 08/2019",
    text:"Contributed to the C#, Selenium, SpecFlow and NUnit automation framework for a music platform with an Angular front end, then extended coverage into the API layer and cross browser suites on BrowserStack.",
@@ -114,8 +114,15 @@ const JOBS = [
   {co:"12snap", mark:"12", role:"Software QA Engineer", when:"09/2010 – 01/2013", extra:true,
    text:"Where my QA career started. I laid the foundations of the company's QA process and methodology and built its first TestLink test suite. I manually tested airline web and mobile apps on iOS, Android and across browsers, and managed content in Typo3 and First Spirit CMS.",
    tags:["QA process","TestLink","Manual testing","iOS","Android","Cross browser","Typo3","First Spirit"]},
+  /* Four roles over ten years read as a muddle in one sentence, and the reader
+     has to work out which title belongs to which employer. They are listed
+     instead, newest first, as the CV lists them. */
   {co:"Earlier roles", mark:"··", role:"Software, database and infrastructure", when:"08/2000 – 09/2010", extra:true,
-   text:"Software and database roles at Toluna and First Emergency Hospital, and infrastructure engineering at Iprotim and Halcrow, before moving into QA in 2010.",
+   text:"",
+   roles:[["Information System Engineer","Halcrow, a CH2M Company","03/2009 – 09/2010"],
+          ["Information System Engineer","Iprotim","05/2007 – 03/2009"],
+          ["Database Manager","Toluna","03/2006 – 05/2007"],
+          ["Software Programmer","First Emergency Hospital","08/2000 – 03/2006"]],
    tags:[]}
 ];
 
@@ -157,8 +164,8 @@ const SKILLS = [
   {n:"Defect triage, RCA", g:"craft", r:0, where:[["BTC Embedded Systems","using it since 2022"],["IT Vizion","2018 – 2019"]]},
   {n:"Exploratory testing", g:"craft", r:0, where:[["BTC Embedded Systems","with Playwright MCP, since 2025"],["Plan.Net Group","2013 – 2018"]]},
   {n:"Test management", g:"craft", r:0, where:[["BTC Embedded Systems","Jira, since 2022"],["Ness Digital Engineering","TestRail, 2019"],["Plan.Net Group","TestLink, 2013 – 2018"]]},
-  {n:"Mobile: Android (Android Studio Emulator, Crashlytics Beta, HockeyApp, Fabric)", g:"craft", r:2, where:[["Plan.Net Group","2013 – 2018"]]},
-  {n:"Mobile: iOS (Crashlytics Beta, HockeyApp, Fabric)", g:"craft", r:2, where:[["Plan.Net Group","2013 – 2018"]]},
+  {n:"Mobile: Android (Android Studio Emulator, Crashlytics Beta, HockeyApp, Fabric)", g:"craft", r:2, where:[["Plan.Net Group","2013 – 2018"],["12snap","manual, 2010 – 2013"]]},
+  {n:"Mobile: iOS (Crashlytics Beta, HockeyApp, Fabric)", g:"craft", r:2, where:[["Plan.Net Group","2013 – 2018"],["12snap","manual, 2010 – 2013"]]},
   {n:"Test strategy", g:"craft", r:2, where:[["IT Vizion","owned, 2018 – 2019"]]},
   {n:"JavaScript", g:"craft", r:1, where:[["Endava","2021 – 2022"]]},
   {n:"Java", g:"craft", r:2, where:[["Confidential","2019 – 2020"]]},
@@ -221,7 +228,8 @@ tl.insertAdjacentHTML("beforeend", JOBS.map((j,i) => `
       </button>
       <div class="job-body" id="job-${i}" role="region" aria-labelledby="jobh-${i}">
         <div>
-          <p>${j.text}</p>
+          ${j.text ? `<p>${j.text}</p>` : ""}
+          ${j.roles ? `<ul class="roles">${j.roles.map(([r,c,w]) => `<li><span><b>${r}</b>${c}</span><span class="w">${w}</span></li>`).join("")}</ul>` : ""}
           ${j.tags.length ? `<ul class="tags">${j.tags.map(t => typeof t==="string" ? `<li>${t}</li>` : `<li class="ai">${t.t}</li>`).join("")}</ul>` : `<div class="tags-spacer"></div>`}
         </div>
       </div>
@@ -249,9 +257,13 @@ const gById = Object.fromEntries(GROUPS.map(g => [g.id, g]));
 const QUART = {auto:[0,90], ai:[90,180], infra:[180,270], craft:[270,360]};   /* degrees clockwise from 12 o'clock */
 const BAND = [[.09,.46],[.50,.72],[.76,.96]];                               /* fraction of the radius, per ring */
 const SWEEP_S = 7;
+const SLACK = .035;                                                        /* how far into the gap beside its ring a label may drift */
 legend.innerHTML = GROUPS.map(g => `<button type="button" data-g="${g.id}" aria-pressed="false"><span class="sw g-${g.id}"></span>${g.name}</button>`).join("");
-/* a long name keeps its "(tools)" part on its own wrapped lines, so the label stays inside the radar */
-const radarLabel = n => { const i = n.indexOf(" ("); return i < 0 || n.length - i < 16 ? n : `${n.slice(0, i)}<span class="sub">${n.slice(i + 1)}</span>`; };
+/* A name whose "(tools)" part is a list of its own is more than a dot on a
+   radar can carry: the radar keeps the name itself, whole, and the panel
+   beside it spells the tools out once the skill is picked. A short "(...)",
+   as in "Framework design (POM)", is part of the name and stays. */
+const radarLabel = n => { const i = n.indexOf(" ("); return i < 0 || n.length - i < 16 ? n : n.slice(0, i); };
 const nodes = SKILLS.map((s,k) => {
   const g = gById[s.g];
   const el = document.createElement("button");
@@ -268,6 +280,9 @@ const listBtns = [...skList.querySelectorAll("button")];
 function layoutRadar(){
   const S = radar.clientWidth, R = S / 2, small = S < 520;
   radar.classList.toggle("dots", small); radar.parentElement.classList.toggle("dots", small);
+  /* the last stretch before the names give way to dots is the tightest one:
+     a smaller type keeps them apart, and whole */
+  radar.classList.toggle("tight", !small && S < 580);
   const buckets = {};
   nodes.forEach(n => (buckets[n.s.g + n.s.r] ||= []).push(n));
   Object.values(buckets).forEach(list => {
@@ -280,17 +295,39 @@ function layoutRadar(){
       if (n.s.fix){ n.a = n.s.fix.a; n.rf = n.s.fix.rf; }
     });
   });
+  /* A name is never cut by the radar's own overflow:clip: whatever room a
+     label is missing at an edge is taken by nudging it inwards, so the whole
+     of it stays inside the square the radar is drawn in. */
+  const EDGE = 2;
+  const fits = (n, lft) => lft ? n.x + 9 - n.w >= EDGE : n.x - 9 + n.w <= S - EDGE;
+  const clamp = n => {
+    if (small || !n.w) return;
+    n.x = n.lft ? Math.min(Math.max(n.x, n.w - 9 + EDGE), S - 9 - EDGE)
+                : Math.min(Math.max(n.x, 9 + EDGE), S + 9 - n.w - EDGE);
+    n.y = Math.min(Math.max(n.y, n.h / 2 + EDGE), S - n.h / 2 - EDGE);
+  };
   const place = n => {
     const rad = (n.a - 90) * Math.PI / 180;
     n.x = R + Math.cos(rad) * n.rf * R; n.y = R + Math.sin(rad) * n.rf * R;
-    n.lft = !small && (n.s.fix && n.s.fix.lft != null ? n.s.fix.lft : n.a > 180);
+    clamp(n);
   };
-  nodes.forEach(n => { place(n); n.el.classList.toggle("lft", n.lft); });
+  nodes.forEach(n => {
+    n.lft = !small && (n.s.fix && n.s.fix.lft != null ? n.s.fix.lft : n.a > 180);
+    place(n);
+  });
   {
     nodes.forEach(n => { n.w = small ? 20 : n.el.offsetWidth; n.h = small ? 20 : n.el.offsetHeight; });
+    /* the side a label is drawn on is settled once, now that its width is
+       known: it reads outwards from its dot, unless only the inward side
+       leaves room for all of it */
+    nodes.forEach(n => {
+      if (!small && !(n.s.fix && n.s.fix.lft != null) && !fits(n, n.lft) && fits(n, !n.lft)) n.lft = !n.lft;
+      n.el.classList.toggle("lft", n.lft);
+      clamp(n);
+    });
     const rect = n => small ? [n.x - 10, n.y - 10, n.x + 10, n.y + 10] : n.lft ? [n.x + 9 - n.w, n.y - n.h/2, n.x + 9, n.y + n.h/2] : [n.x - 9, n.y - n.h/2, n.x - 9 + n.w, n.y + n.h/2];
     /* push overlapping labels apart along the shorter overlap, then keep each one inside its own quarter and ring */
-    for (let it = 0; it < 400; it++){
+    for (let it = 0; it < 1200; it++){
       let moved = false;
       for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++){
         const P = nodes[i], Q = nodes[j], A = rect(P), B = rect(Q);
@@ -312,9 +349,30 @@ function layoutRadar(){
         if (n.s.g === "craft" && ang < 90) ang += 360;
         if (n.s.g === "auto" && ang > 270) ang -= 360;
         const [a0, a1] = QUART[n.s.g], [r0, r1] = BAND[n.s.r];
-        n.a = Math.min(Math.max(ang, a0 + 3), a1 - 3); n.rf = Math.min(Math.max(rf, r0), r1);
+        /* the gap between two rings is room the solver may use: a label that
+           drifts into it still reads as part of its own ring, and a crowded
+           quarter has somewhere to put the names it cannot fit otherwise */
+        n.a = Math.min(Math.max(ang, a0 + 3), a1 - 3); n.rf = Math.min(Math.max(rf, r0 - SLACK), r1 + SLACK);
         place(n);
       });
+      if (!moved) break;
+    }
+    /* a last pass that only separates. The ring and the quarter are no longer
+       held to, so two names the solver could not part inside them still come
+       apart: each drifts a few pixels out of its ring at most, and the labels
+       stay clear of one another whatever width the text measures on a given
+       machine, which is what the test asserts. */
+    for (let it = 0; !small && it < 400; it++){
+      let moved = false;
+      for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++){
+        const P = nodes[i], Q = nodes[j], A = rect(P), B = rect(Q);
+        if (Math.min(A[2], B[2]) - Math.max(A[0], B[0]) + 4 <= 0) continue;
+        const oy = Math.min(A[3], B[3]) - Math.max(A[1], B[1]) + 3;
+        if (oy <= 0) continue;
+        moved = true;
+        const d = (A[1] + A[3]) < (B[1] + B[3]) ? -1 : 1, m = oy / 2 + .5;
+        P.y += d * m; Q.y -= d * m; clamp(P); clamp(Q);
+      }
       if (!moved) break;
     }
   }
@@ -334,7 +392,7 @@ function showSkill(k){
   const when = ["Now", "2021 to 2025", "Before 2021"][s.r];
   skDetail.innerHTML = `
     <span class="lbl">${g.name} · ${when}</span>
-    <h3 class="g-${s.g}"><span class="d" aria-hidden="true"></span>${s.n}</h3>
+    <h3 class="g-${s.g}${s.n.length > 30 ? " long" : ""}"><span class="d" aria-hidden="true"></span>${s.n}</h3>
     <ul class="where">${s.where.map(([w,t],i) => `<li data-delay="${i*60}">${w}<span>${t}</span></li>`).join("")}</ul>
     ${s.where.some(w => w[0] === "BTC Embedded Systems") ? '<p class="grp">I have worked at BTC Embedded Systems since December 2022.</p>' : ""}`;
 }

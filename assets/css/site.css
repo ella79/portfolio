@@ -242,6 +242,15 @@ section.band + section{padding-top:var(--section)}
 .job-body>div{overflow:hidden}
 .job-head[aria-expanded="true"]+.job-body{grid-template-rows:1fr}
 .job-body p{margin:0 18px;color:var(--soft);font-size:.9375rem;border-top:1px solid var(--line);padding-top:14px}
+/* Four roles over ten years read as a muddle in one sentence, and the reader
+   has to work out which title goes with which employer. They are listed the
+   way the skills panel lists where a skill was used: the title, the employer
+   under it, the years in the margin. */
+.job-body .roles{list-style:none;margin:12px 18px 0;padding:0;display:flex;flex-direction:column}
+.job-body>div>.roles:first-child{margin-top:14px}
+.job-body .roles li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:8px;border-top:1px solid var(--line);font-size:.9375rem;color:var(--soft)}
+.job-body .roles li b{display:block;font-weight:600;color:var(--ink)}
+.job-body .roles li .w{font-family:var(--mono);font-size:.75rem;color:var(--faint);text-align:right;padding-top:3px;white-space:nowrap}
 .tags{display:flex;flex-wrap:wrap;gap:6px;padding:12px 18px 18px;margin:0;list-style:none}
 .tags li{font-family:var(--mono);font-size:.6875rem;color:var(--slate);background:var(--slate-wash);padding:3px 8px;border-radius:4px}
 .tags li.ai{color:var(--gold);background:var(--gold-wash)}
@@ -272,13 +281,13 @@ section.band + section{padding-top:var(--section)}
 .core{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--pri);box-shadow:0 0 0 6px var(--pri-wash)}
 .rl{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;padding:3px 8px 3px 3px;border:0;border-radius:999px;background:transparent;color:var(--ink);font:500 .8125rem/1.1 var(--body);white-space:nowrap;cursor:pointer;transform:translate(-9px,-50%);transition:opacity .3s var(--ease),background-color .2s var(--ease)}
 .rl.lft{flex-direction:row-reverse;padding:3px 3px 3px 8px;transform:translate(calc(-100% + 9px),-50%)}
+.radar.tight .rl{font-size:.75rem;padding-block:2px}
 .rl .dot{width:12px;height:12px;border-radius:50%;background:var(--surface);border:2.5px solid var(--c);flex:none;animation:ping var(--D) linear infinite;animation-delay:var(--dl)}
 .rl.now .dot{background:var(--c)}
 @keyframes ping{0%{transform:scale(1.7);box-shadow:0 0 0 5px color-mix(in srgb,var(--pri) 25%,transparent)}10%{transform:scale(1);box-shadow:0 0 0 0 transparent}100%{transform:scale(1)}}
 .rl .txt{background:color-mix(in srgb,var(--bg) 80%,transparent);padding:2px 4px;border-radius:4px}
 .rl.sel .txt{background:var(--ink);color:var(--bg)}
 @media (hover:hover) and (pointer:fine){.rl:hover .txt{background:var(--ink);color:var(--bg)}}
-.rl .txt .sub{display:block;white-space:normal;max-width:118px;font-size:.6875rem;font-weight:400;line-height:1.25;opacity:.8}
 .rl.lft .txt{text-align:right}
 .rl.off{opacity:.18}
 .radar.wait .rl{opacity:0}
@@ -306,6 +315,11 @@ section.band + section{padding-top:var(--section)}
 .sk-detail{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,2.5vw,24px);display:flex;flex-direction:column;gap:12px;min-height:220px}
 .sk-detail .lbl{font-family:var(--mono);font-size:.6875rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .sk-detail h3{font-size:clamp(1.25rem,1.1rem + .7vw,1.625rem);font-weight:650;letter-spacing:-.02em;line-height:1.1;display:flex;align-items:center;gap:10px}
+/* A name that carries its tools with it - "Mobile: Android (Android Studio
+   Emulator, ...)" - is a heading three times the length of the others: at
+   the full size it took three lines and the card jumped as you moved from
+   dot to dot. It is set smaller, so every card reads the same height. */
+.sk-detail h3.long{font-size:clamp(1rem,.92rem + .4vw,1.1875rem);line-height:1.2}
 .sk-detail h3 .d{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
 .where{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .where li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:9px;border-top:1px solid var(--line);font-size:.9375rem;animation:fade .4s var(--ease) both}
