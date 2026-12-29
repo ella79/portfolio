@@ -366,7 +366,7 @@ function showSkill(k){
   const when = ["Now", "2021 to 2025", "Before 2021"][s.r];
   skDetail.innerHTML = `
     <span class="lbl">${g.name} · ${when}</span>
-    <h3 class="g-${s.g}"><span class="d" aria-hidden="true"></span>${s.n}</h3>
+    <h3 class="g-${s.g}${s.n.length > 30 ? " long" : ""}"><span class="d" aria-hidden="true"></span>${s.n}</h3>
     <ul class="where">${s.where.map(([w,t],i) => `<li data-delay="${i*60}">${w}<span>${t}</span></li>`).join("")}</ul>
     ${s.where.some(w => w[0] === "BTC Embedded Systems") ? '<p class="grp">I have worked at BTC Embedded Systems since December 2022.</p>' : ""}`;
 }

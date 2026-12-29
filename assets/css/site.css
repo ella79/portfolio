@@ -306,6 +306,11 @@ section.band + section{padding-top:var(--section)}
 .sk-detail{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,2.5vw,24px);display:flex;flex-direction:column;gap:12px;min-height:220px}
 .sk-detail .lbl{font-family:var(--mono);font-size:.6875rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
 .sk-detail h3{font-size:clamp(1.25rem,1.1rem + .7vw,1.625rem);font-weight:650;letter-spacing:-.02em;line-height:1.1;display:flex;align-items:center;gap:10px}
+/* A name that carries its tools with it - "Mobile: Android (Android Studio
+   Emulator, ...)" - is a heading three times the length of the others: at
+   the full size it took three lines and the card jumped as you moved from
+   dot to dot. It is set smaller, so every card reads the same height. */
+.sk-detail h3.long{font-size:clamp(1rem,.92rem + .4vw,1.1875rem);line-height:1.2}
 .sk-detail h3 .d{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
 .where{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .where li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:9px;border-top:1px solid var(--line);font-size:.9375rem;animation:fade .4s var(--ease) both}
