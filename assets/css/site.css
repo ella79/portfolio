@@ -247,6 +247,7 @@ section.band + section{padding-top:var(--section)}
    way the skills panel lists where a skill was used: the title, the employer
    under it, the years in the margin. */
 .job-body .roles{list-style:none;margin:12px 18px 0;padding:0;display:flex;flex-direction:column}
+.job-body>div>.roles:first-child{margin-top:14px}
 .job-body .roles li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding-block:8px;border-top:1px solid var(--line);font-size:.9375rem;color:var(--soft)}
 .job-body .roles li b{display:block;font-weight:600;color:var(--ink)}
 .job-body .roles li .w{font-family:var(--mono);font-size:.75rem;color:var(--faint);text-align:right;padding-top:3px;white-space:nowrap}

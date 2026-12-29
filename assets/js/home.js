@@ -118,7 +118,7 @@ const JOBS = [
      has to work out which title belongs to which employer. They are listed
      instead, newest first, as the CV lists them. */
   {co:"Earlier roles", mark:"··", role:"Software, database and infrastructure", when:"08/2000 – 09/2010", extra:true,
-   text:"The ten years before QA, newest first.",
+   text:"",
    roles:[["Information System Engineer","Halcrow, a CH2M Company","03/2009 – 09/2010"],
           ["Information System Engineer","Iprotim","05/2007 – 03/2009"],
           ["Database Manager","Toluna","03/2006 – 05/2007"],
@@ -228,7 +228,7 @@ tl.insertAdjacentHTML("beforeend", JOBS.map((j,i) => `
       </button>
       <div class="job-body" id="job-${i}" role="region" aria-labelledby="jobh-${i}">
         <div>
-          <p>${j.text}</p>
+          ${j.text ? `<p>${j.text}</p>` : ""}
           ${j.roles ? `<ul class="roles">${j.roles.map(([r,c,w]) => `<li><span><b>${r}</b>${c}</span><span class="w">${w}</span></li>`).join("")}</ul>` : ""}
           ${j.tags.length ? `<ul class="tags">${j.tags.map(t => typeof t==="string" ? `<li>${t}</li>` : `<li class="ai">${t.t}</li>`).join("")}</ul>` : `<div class="tags-spacer"></div>`}
         </div>
